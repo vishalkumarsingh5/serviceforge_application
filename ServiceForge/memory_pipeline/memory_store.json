@@ -1,0 +1,17 @@
+{
+  "memories": [
+    {
+      "id": "feature-1-overlap-booking-fix",
+      "namespace": "serviceforge:main:dev",
+      "type": "procedural",
+      "status": "confirmed",
+      "retain": true,
+      "text": "Technician bookings must be checked as time intervals, not by comparing start times only. For half-open windows [newStart,newEnd) and [existingStart,existingEnd), they overlap when newStart < existingEnd and newEnd > existingStart. Check only jobs for the same technician and reject conflicts before saving. Adjacent windows are allowed by overlap logic. Preserve the separate 45-minute travel-buffer behavior.",
+      "provenance": {
+        "source": "backend/src/main/java/com/serviceforge/service/TechnicianAvailabilityService.java; backend/src/test/java/com/serviceforge/service/TechnicianAvailabilityServiceTest.java",
+        "capturedAt": "2026-11-29T21:38:39+05:30",
+        "method": "verified implementation and regression tests"
+      }
+    }
+  ]
+}

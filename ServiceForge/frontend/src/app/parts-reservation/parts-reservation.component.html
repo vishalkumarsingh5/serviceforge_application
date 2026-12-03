@@ -1,0 +1,56 @@
+<section class="card">
+  <h2>Parts stock and reservation</h2>
+
+  <p *ngIf="isLoading">Loading parts and scheduled jobs...</p>
+  <p class="error" role="alert" *ngIf="errorMessage">{{ errorMessage }}</p>
+  <p class="success" role="status" *ngIf="successMessage">{{ successMessage }}</p>
+
+  <ng-container *ngIf="!isLoading">
+    <label for="scheduled-job">Scheduled job</label>
+    <select id="scheduled-job" [(ngModel)]="selectedJobId" [disabled]="isSubmitting">
+      <option [ngValue]="null">Select a scheduled job</option>
+      <option *ngFor="let job of scheduledJobs" [ngValue]="job.id">
+        Job #{{ job.id }} — {{ job.customerName }} — Technician #{{ job.technicianId }} — {{ job.startTime }}
+      </option>
+    </select>
+    <p *ngIf="scheduledJobs.length === 0">No scheduled jobs are available for reservation.</p>
+
+    <h3>Available stock</h3>
+    <table *ngIf="parts.length > 0">
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th>Part</th>
+          <th>Available</th>
+          <th>Reserve quantity</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let part of parts">
+          <td>{{ part.sku }}</td>
+          <td>{{ part.name }}</td>
+          <td>{{ part.availableQuantity }}</td>
+          <td>
+            <input
+              type="number"
+              min="0"
+              step="1"
+              [max]="part.availableQuantity"
+              [name]="'quantity-' + part.id"
+              [attr.aria-label]="'Quantity to reserve for ' + part.name"
+              [(ngModel)]="requestedQuantities[part.id]"
+              [disabled]="isSubmitting">
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p *ngIf="parts.length === 0">No catalog parts are available.</p>
+
+    <button
+      type="button"
+      (click)="reserveParts()"
+      [disabled]="isSubmitting || isLoading || parts.length === 0 || scheduledJobs.length === 0">
+      {{ isSubmitting ? 'Reserving...' : 'Reserve parts' }}
+    </button>
+  </ng-container>
+</section>

@@ -9,6 +9,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -74,6 +75,7 @@ class PartsReservationControllerTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").exists());
         assertEquals(before, dataStore.findPart(101L).orElseThrow().getAvailableQuantity());
+        assertNoReservation("api-unknown-job");
     }
 
     @Test
@@ -91,12 +93,27 @@ class PartsReservationControllerTest {
                         .content("{\"items\":[{\"partId\":101,\"quantity\":0}]}"))
                 .andExpect(status().isBadRequest());
         mockMvc.perform(post("/api/jobs/1/reservations")
+                        .header("Idempotency-Key", "api-negative")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"items\":[{\"partId\":101,\"quantity\":-1}]}"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(post("/api/jobs/1/reservations")
                         .header("Idempotency-Key", "api-fraction")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"items\":[{\"partId\":101,\"quantity\":1.5}]}"))
                 .andExpect(status().isBadRequest());
+        mockMvc.perform(post("/api/jobs/1/reservations")
+                        .header("Idempotency-Key", "api-missing-part")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"items\":[{\"quantity\":1}]}"))
+                .andExpect(status().isBadRequest());
 
         assertEquals(before, dataStore.findPart(101L).orElseThrow().getAvailableQuantity());
+        assertNoReservation("api-unknown-part");
+        assertNoReservation("api-zero");
+        assertNoReservation("api-negative");
+        assertNoReservation("api-fraction");
+        assertNoReservation("api-missing-part");
     }
 
     @Test
@@ -115,6 +132,14 @@ class PartsReservationControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"items\":[{\"partId\":101}]}"))
                 .andExpect(status().isBadRequest());
+        mockMvc.perform(post("/api/jobs/1/reservations")
+                        .header("Idempotency-Key", "api-empty-body")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(new byte[0]))
+                .andExpect(status().isBadRequest());
+        assertNoReservation("api-empty");
+        assertNoReservation("api-missing");
+        assertNoReservation("api-empty-body");
     }
 
     @Test
@@ -134,6 +159,8 @@ class PartsReservationControllerTest {
                 .andExpect(status().isConflict());
 
         assertEquals(before, dataStore.findPart(101L).orElseThrow().getAvailableQuantity());
+        assertNoReservation("api-insufficient");
+        assertNoReservation("api-duplicates");
     }
 
     @Test
@@ -158,8 +185,15 @@ class PartsReservationControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"items\":[{\"partId\":101,\"quantity\":4}]}"))
                 .andExpect(status().isConflict());
+        mockMvc.perform(post("/api/jobs/2/reservations")
+                        .header("Idempotency-Key", "api-idempotent")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"items\":[{\"partId\":101,\"quantity\":3}]}"))
+                .andExpect(status().isConflict());
 
         assertEquals(17, dataStore.findPart(101L).orElseThrow().getAvailableQuantity());
+        assertEquals(1L,
+                dataStore.findReservationByIdempotencyKey("api-idempotent").orElseThrow().getId());
     }
 
     @Test
@@ -186,5 +220,12 @@ class PartsReservationControllerTest {
                 .andExpect(status().isConflict());
 
         assertEquals(before, dataStore.findPart(101L).orElseThrow().getAvailableQuantity());
+        assertNoReservation("api-cancelled");
+        assertNoReservation("api-unassigned");
+    }
+
+    private void assertNoReservation(String idempotencyKey) {
+        assertTrue(dataStore.findReservationByIdempotencyKey(idempotencyKey).isEmpty(),
+                "Rejected request must not be recorded: " + idempotencyKey);
     }
 }

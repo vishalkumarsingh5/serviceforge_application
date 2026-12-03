@@ -80,6 +80,7 @@ class PartsReservationServiceTest {
         assertThrows(NoSuchElementException.class,
                 () -> service.reserveParts(999L, "unknown-job", request(item(101L, 1))));
         assertEquals(before, snapshotStock());
+        assertNoReservation("unknown-job");
     }
 
     @Test
@@ -92,6 +93,7 @@ class PartsReservationServiceTest {
         assertThrows(IllegalStateException.class,
                 () -> service.reserveParts(job.getId(), "no-technician", request(item(101L, 1))));
         assertEquals(before, snapshotStock());
+        assertNoReservation("no-technician");
     }
 
     @Test
@@ -104,6 +106,7 @@ class PartsReservationServiceTest {
         assertThrows(IllegalStateException.class,
                 () -> service.reserveParts(job.getId(), "completed", request(item(101L, 1))));
         assertEquals(before, snapshotStock());
+        assertNoReservation("completed");
     }
 
     @Test
@@ -112,6 +115,7 @@ class PartsReservationServiceTest {
         assertThrows(NoSuchElementException.class,
                 () -> service.reserveParts(1L, "unknown-part", request(item(999L, 1))));
         assertEquals(before, snapshotStock());
+        assertNoReservation("unknown-part");
     }
 
     @Test
@@ -129,6 +133,16 @@ class PartsReservationServiceTest {
         missing.setPartId(101L);
         assertThrows(IllegalArgumentException.class,
                 () -> service.reserveParts(1L, "missing", request(missing)));
+        assertNoReservation("zero");
+        assertNoReservation("negative");
+        assertNoReservation("fractional");
+        assertNoReservation("missing");
+
+        PartReservationItemRequest missingPartId = new PartReservationItemRequest();
+        missingPartId.setQuantity(BigDecimal.ONE);
+        assertThrows(IllegalArgumentException.class,
+                () -> service.reserveParts(1L, "missing-part-id", request(missingPartId)));
+        assertNoReservation("missing-part-id");
         assertEquals(before, snapshotStock());
     }
 
@@ -139,6 +153,8 @@ class PartsReservationServiceTest {
                 () -> service.reserveParts(1L, "empty-list", new PartReservationRequest()));
         assertThrows(IllegalArgumentException.class,
                 () -> service.reserveParts(1L, "null-request", null));
+        assertNoReservation("empty-list");
+        assertNoReservation("null-request");
         assertEquals(before, snapshotStock());
     }
 
@@ -154,6 +170,12 @@ class PartsReservationServiceTest {
         assertEquals(before, snapshotStock());
         assertTrue(dataStore.findReservationByIdempotencyKey("insufficient").isEmpty());
         assertTrue(dataStore.findReservationByIdempotencyKey("multi-unavailable").isEmpty());
+
+        assertThrows(NoSuchElementException.class,
+                () -> service.reserveParts(1L, "multi-unknown-part",
+                        request(item(101L, 1), item(999L, 1))));
+        assertEquals(before, snapshotStock());
+        assertNoReservation("multi-unknown-part");
     }
 
     @Test
@@ -170,6 +192,7 @@ class PartsReservationServiceTest {
                 () -> service.reserveParts(2L, "duplicates-too-many",
                         request(item(102L, 2), item(102L, 2))));
         assertEquals(before, snapshotStock());
+        assertNoReservation("duplicates-too-many");
     }
 
     @Test
@@ -179,6 +202,7 @@ class PartsReservationServiceTest {
         assertThrows(IllegalStateException.class,
                 () -> service.reserveParts(2L, "later-job", request(item(101L, 3))));
         assertEquals(2, findStock(101L));
+        assertNoReservation("later-job");
     }
 
     @Test
@@ -206,6 +230,8 @@ class PartsReservationServiceTest {
         assertThrows(IllegalStateException.class,
                 () -> service.reserveParts(2L, "stable-key", request(item(101L, 3))));
         assertEquals(17, findStock(101L));
+        assertEquals(first.getId(),
+                dataStore.findReservationByIdempotencyKey("stable-key").orElseThrow().getId());
     }
 
     @Test
@@ -230,6 +256,8 @@ class PartsReservationServiceTest {
                 future.get();
                 successes++;
             } catch (java.util.concurrent.ExecutionException e) {
+                assertTrue(e.getCause() instanceof IllegalStateException);
+                assertTrue(e.getCause().getMessage().contains("Insufficient stock"));
                 rejections++;
             }
         }
@@ -288,5 +316,10 @@ class PartsReservationServiceTest {
         dataStore.getAllParts().forEach(part ->
                 stock.put(part.getId(), part.getAvailableQuantity()));
         return stock;
+    }
+
+    private void assertNoReservation(String idempotencyKey) {
+        assertTrue(dataStore.findReservationByIdempotencyKey(idempotencyKey).isEmpty(),
+                "Rejected request must not be recorded: " + idempotencyKey);
     }
 }

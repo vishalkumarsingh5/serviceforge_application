@@ -4,10 +4,11 @@
 
 - **Competing requests for last part:** one succeeds; stock never becomes negative.
 - **No stock:** no reservation; show an unavailable message.
-- **Duplicate submission:** the idempotency key ensures only one reservation.
+- **Duplicate submission:** the same idempotency key and logical request returns the original
+  reservation; reusing the key for a different logical request is rejected with `409 Conflict`.
 - **Release twice:** restore stock only once; release is outside Feature 2 scope.
-- **Bypass attempt or critic rejects/is unavailable:** notes cannot override rules; do not finalize
-  without a successful critic check.
+- **Critic validation:** out of scope; no critic call or critic-dependent reservation behavior is
+  introduced.
 
 ## Finding 1 — Atomicity and rule enforcement
 
@@ -17,15 +18,18 @@
 
 ## Finding 2 — Critic and release scope
 
-- Requirements and ADR do not define a critic. If used, rejection or unavailability must fail
-  closed before any stock mutation.
+- Critic validation is explicitly out of scope for Feature 2.
 - Release is out of scope; future release must restore stock atomically and only once.
 
 ## Improvement
 
-- Define how callers supply idempotency keys; test concurrent last-unit requests, no-stock
-  atomicity, duplicate submission, and critic failure if applicable.
+- Callers must supply an `Idempotency-Key`. A same-key retry for the same job and aggregated part
+  quantities returns the original reservation; a same-key request with different content returns
+  `409 Conflict` without mutation.
+- Verify concurrent last-unit requests, no-stock atomicity, same-key replay, and changed-payload
+  key reuse. Critic-failure testing does not apply.
 
 ## Readiness
 
-**Needs changes** — clarify whether a critic is in scope and define the idempotency-key contract.
+**Ready for implementation** — critic validation is out of scope and the idempotency-key contract
+is defined above.

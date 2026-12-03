@@ -35,6 +35,10 @@ cannot leave stock partially deducted.
    is checked and the reservation is recorded.
 8. Stock reserved for a job is not available to fulfill a later reservation.
 9. Implementing this feature does not change Feature 1's 45-minute travel-buffer policy.
+10. Every reservation request includes an `Idempotency-Key`. Repeating the same key with the
+    same job and aggregated part quantities returns the original reservation without changing
+    stock again; reusing the key for a different job or request is rejected with a conflict and
+    does not change stock.
 
 ## Edge Cases
 
@@ -51,6 +55,10 @@ cannot leave stock partially deducted.
 - A subsequent request for stock already reserved by another job is rejected when it exceeds the
   remaining available quantity.
 - A reservation failure must not create a reservation record or consume a job/part association.
+- Repeating a reservation with the same idempotency key and request returns the original
+  reservation without a second stock deduction.
+- Reusing an idempotency key with a different job or part quantities is rejected without changing
+  stock or creating another reservation.
 
 ## Dependencies
 

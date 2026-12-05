@@ -22,15 +22,15 @@ npm start                    # serves http://localhost:4200
 
 ## The one rule every agent follows here
 
-**"Develop this feature" is a standing instruction, not a one-off prompt.** Whenever anyone (human or agent) says "develop this feature: <intent>", the work must go through the pipeline defined in **[`pipeline/orchestration.md`](pipeline/orchestration.md)** — BA → Developer → Tester, in that order, with the relevant skills and rules loaded dynamically. Do not skip straight to writing code.
+**"Develop this feature" is a standing instruction, not a one-off prompt.** Whenever anyone (human or agent) says "develop this feature: <intent>", the work must follow **[`pipeline/orchestration.md`](pipeline/orchestration.md)**: BA → Architect → design Review → Planning → Developer → Tester → implementation Review, with at most 3 automated Debug → Developer → Tester retry cycles for failures. Require human review before proceeding if verification still fails after the third cycle. The Review Agent performs both distinct reviews. Do not skip workflow stages or either review gate.
 
 ## Where things live
 
 | What | Where |
 |---|---|
 | The orchestration pipeline (tool-agnostic, read this first) | `pipeline/orchestration.md` |
-| Agent role definitions (BA / Developer / Tester) | `.claude/agents/*.md` — plain markdown with a small YAML header for Claude Code; readable as-is by any tool |
-| Skills (reusable how-to knowledge) | `.claude/skills/*/SKILL.md` |
+| Agent role definitions (BA / Architect / Review / Planning / Developer / Tester / Debug) | `.github/agents/*.md` — readable as-is by any tool |
+| Skills (reusable how-to knowledge) | `.github/skills` |
 | Feature specifications (one file per feature — see the [feature-spec convention](pipeline/features/feature-1-technician-availability.md)) | `pipeline/features/feature-N-<slug>.md` |
 | Decisions made while building a feature (what later features must remember) | `pipeline/decisions/feature-N-decisions.md` |
 | Project-wide rules | added under `pipeline/rules/` as they're written — none exist yet; the first one gets created the first time a shipped bug needs a standing rule against recurring |

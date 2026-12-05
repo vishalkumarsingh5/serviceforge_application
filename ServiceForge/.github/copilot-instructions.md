@@ -4,15 +4,35 @@ Read `AGENTS.md` at the repo root first — it is the tool-agnostic entry point 
 
 ## The pipeline
 
-Any "develop this feature: `<intent>`" request must go through the three-step pipeline in `pipeline/orchestration.md` (BA → Developer → Tester). Do not jump straight to writing code for a new feature.
+Any "develop this feature: `<intent>`" request must follow the SDLC in `pipeline/orchestration.md`: BA → Architect → design Review → Planning → Developer → Tester → implementation Review, with at most 3 automated Debug → Developer → Tester retry cycles for failures. Require human review before proceeding if verification still fails after the third cycle. The Review Agent is used twice, once after architecture and once after testing before the Ship/No-Ship decision. Do not skip stages or review gates.
+
+## Project review standard
+
+After testing, the Review Agent must use `.github/instructions/review-checklist.instructions.md`
+as the project standard for implementation review and the ship/no-ship decision. The existing
+Review Agent instructions are in `.github/agents/review-agent.md`.
+
+The repository hook at `.github/hooks/secrets-scan.json` registers a `preToolUse` command.
+Copilot sends each tool name and its arguments to `.github/hooks/secret-scan.cjs` before execution.
+The scanner inspects proposed content for file-write, edit, patch, and recognized shell-write
+calls; it returns a deny decision when it detects secret-like values. The hook requires Node.js
+and a trusted workspace. Detection is pattern-based, not exhaustive; Copilot hook timeouts are
+fail-open, so this is not a substitute for secret-management or repository-scanning controls. Do
+not copy secret values into reports; use redacted descriptions.
+
+The review report must identify what passed, what failed or remains incomplete, what needs human
+review, and conclude with a **Ship** or **No-Ship** recommendation supported by evidence. Do not
+recommend Ship when required evidence is missing or a material blocker remains.
 
 ## Role definitions
 
-The BA, Developer, and Tester roles are defined in full under `.claude/agents/*.md`. They were written in Claude Code's subagent format (a small YAML header, then the role body) but the content is plain markdown — read and follow them the same way you'd follow any instruction file. Reusable slash-command versions of the same three roles are in `.github/prompts/` if you'd rather invoke them that way.
+The workflow roles are defined under `.github/agents/` and are readable as Markdown. Reusable
+slash-command prompts for the BA, Developer, and Tester are under `.github/prompts/`; follow
+`pipeline/orchestration.md` for the remaining role handoffs and both Review Agent stages.
 
 ## Skills
 
-Load `.claude/skills/build-code-skill/SKILL.md` before writing backend or frontend code — it has the package layout, DI style, REST conventions, and Angular conventions this repo expects. `.claude/skills/spec-generation-skill/SKILL.md` and `.claude/skills/migration-safety-skill/SKILL.md` apply to the BA role and to data-model changes respectively.
+Load `.github/skills/build-code-skill/SKILL.md` before writing backend or frontend code — it has the package layout, DI style, REST conventions, and Angular conventions this repo expects. `.github/skills/spec-generation-skill/SKILL.md` and `.github/skills/migration-safety-skill/SKILL.md` apply to the BA role and to data-model changes respectively.
 
 ## Conventions to always respect
 

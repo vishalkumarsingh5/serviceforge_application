@@ -29,6 +29,11 @@ recommend Ship when required evidence is missing or a material blocker remains.
 The workflow roles are defined under `.github/agents/` and are readable as Markdown. Reusable
 slash-command prompts for the BA, Developer, and Tester are under `.github/prompts/`; follow
 `pipeline/orchestration.md` for the remaining role handoffs and both Review Agent stages.
+After implementation review, users can explicitly invoke `.github/skills/create-pr-skill/SKILL.md`
+to prepare and, after confirmation, create a draft PR. The prepare-only
+`.github/prompts/prepare-draft-pr.prompt.md` does not open a PR.
+When asked to review a pull request, the Review Agent uses `.github/skills/review-pr-skill/SKILL.md`
+for PR-specific inspection and reporting.
 
 ## Skills
 

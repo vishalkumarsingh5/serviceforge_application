@@ -1,0 +1,9 @@
+{
+  "name": "serviceforge-review-workflow",
+  "description": "Reusable design, implementation, and pull request review workflows for ServiceForge.",
+  "version": "1.0.0",
+  "author": {
+    "name": "ServiceForge"
+  },
+  "license": "UNLICENSED"
+}

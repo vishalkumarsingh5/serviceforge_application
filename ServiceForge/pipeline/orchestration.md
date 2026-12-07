@@ -104,6 +104,24 @@ before planning and implementation, and an implementation review after successfu
 The repository's pre-tool secrets-scanning hook applies when writing review artifacts. Do not put
 secret values in specifications, test reports, or review reports.
 
+## Optional: user-invoked draft PR workflow
+
+After implementation review, a user may explicitly invoke
+`.github/skills/create-pr-skill/SKILL.md` to prepare and, after presenting the full request and
+receiving explicit confirmation, create a draft PR. This is not an automatic SDLC stage. The skill
+requires a current **Ship** review and matching test evidence, creates draft PRs only, and never
+approves or merges. If the GitHub creation capability is unavailable, it returns the prepared
+request without claiming that a PR was created. The prepare-only
+`.github/prompts/prepare-draft-pr.prompt.md` remains available when the user only wants the request
+prepared.
+
+GitHub MCP capabilities vary by environment. In the current environment, no supported draft-PR
+creation operation or branch-protection/ruleset read operation is exposed. PR creation therefore
+uses the skill's copy-ready manual handoff, and required CI policy must be verified by a repository
+owner/admin. Do not treat either limitation as successful automated verification. The skill also
+requires a manual secret-content check because the repository pre-tool secrets hook does not scan
+GitHub MCP request payloads.
+
 ## Safe recovery
 
 Stop and surface the issue to a human rather than guessing when a specification lacks a testable

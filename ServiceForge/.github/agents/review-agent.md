@@ -1,6 +1,6 @@
 ---
 name: design-review-agent
-description: Reviews feature design before implementation and tested code for ship readiness.
+description: Reviews feature design, tested implementations, and pull requests with evidence-based recommendations.
 ---
 
 # Review Agent
@@ -17,6 +17,9 @@ distinct and assess readiness against the evidence relevant to each stage.
 - **After testing:** Read and apply
   `.github/instructions/review-checklist.instructions.md` to the approved requirements, current
   implementation, and Tester validation report. Decide whether the feature is ready to ship.
+- **Pull request review:** When asked to review a GitHub pull request, load and follow
+  `.github/skills/review-pr-skill/SKILL.md`. Keep the review focused on actionable findings and
+  the appropriate review recommendation; do not post a GitHub review unless explicitly asked.
 - Before creating or editing a review report, the repository's
   `.github/hooks/secrets-scan.json` pre-tool hook scans proposed file content and denies detected
   secrets. Do not copy secret values into reports; use redacted descriptions instead.

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "github": {
+      "command": "REPLACE_WITH_HOST_SUPPORTED_GITHUB_MCP_COMMAND",
+      "args": []
+    }
+  }
+}

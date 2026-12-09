@@ -48,6 +48,15 @@ class PartsReservationServiceTest {
     }
 
     @Test
+    void findPartReturnsDefensiveCopiesThatCannotMutateStock() {
+        service.findPart(101L).orElseThrow().decreaseAvailableQuantity(1);
+        dataStore.findPart(101L).orElseThrow().decreaseAvailableQuantity(1);
+
+        assertEquals(20, findStock(101L));
+        assertEquals(20, service.findPart(101L).orElseThrow().getAvailableQuantity());
+    }
+
+    @Test
     void reservesOnePartAndAssociatesItWithTheScheduledJob() {
         PartReservation reservation = service.reserveParts(
                 1L, "one-part", request(item(101L, 3)));
@@ -94,6 +103,19 @@ class PartsReservationServiceTest {
                 () -> service.reserveParts(job.getId(), "no-technician", request(item(101L, 1))));
         assertEquals(before, snapshotStock());
         assertNoReservation("no-technician");
+    }
+
+    @Test
+    void rejectsScheduledJobWithUnknownTechnicianWithoutMutation() {
+        Job job = dataStore.save(new Job(dataStore.nextJobId(), 999L, "Unknown technician",
+                LocalDateTime.now().plusDays(1), LocalDateTime.now().plusDays(1).plusHours(1),
+                JobStatus.SCHEDULED));
+        Map<Long, Integer> before = snapshotStock();
+
+        assertThrows(IllegalStateException.class,
+                () -> service.reserveParts(job.getId(), "unknown-technician", request(item(101L, 1))));
+        assertEquals(before, snapshotStock());
+        assertNoReservation("unknown-technician");
     }
 
     @Test

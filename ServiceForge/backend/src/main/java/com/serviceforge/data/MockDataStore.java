@@ -96,6 +96,10 @@ public class MockDataStore {
     }
 
     public Optional<Part> findPart(Long id) {
+        return findStoredPart(id).map(Part::copy);
+    }
+
+    private Optional<Part> findStoredPart(Long id) {
         return parts.stream().filter(part -> part.getId().equals(id)).findFirst();
     }
 
@@ -112,7 +116,7 @@ public class MockDataStore {
         List<Part> partsToDeduct = new ArrayList<>();
         List<PartReservationLine> reservationLines = new ArrayList<>();
         for (Map.Entry<Long, Integer> requested : quantitiesByPart.entrySet()) {
-            Part part = findPart(requested.getKey())
+            Part part = findStoredPart(requested.getKey())
                     .orElseThrow(() -> new IllegalStateException(
                             "Part " + requested.getKey() + " no longer exists"));
             if (part.getAvailableQuantity() < requested.getValue()) {

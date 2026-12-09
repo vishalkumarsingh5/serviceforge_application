@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "workflow": "serviceforge-sdlc",
+  "feature": "Feature 2 — Stock and Parts Reservation",
+  "lastVerifiedAt": "2026-12-09T16:06:00+05:30",
+  "current_stage": "optional_draft_pr",
+  "status": "blocked",
+  "lastAgent": "Draft PR workflow",
+  "nextAgent": "Human",
+  "retryCount": 0,
+  "maxRetries": 3,
+  "failureIds": ["PR-CONFIRMATION"],
+  "failureReason": "Ship review evidence records E-1, E-2, INT-1, and ENV-1 as resolved. The repository owner confirmed that target c3-shipping-sharing has no required checks beyond mvn test and npm build. The user authorized one-time continuation after the stage budget overrun. No PR has been created; updated evidence and the final exact request are pending publication and confirmation.",
+  "nextAction": "Publish the updated owner-confirmation evidence, rerun required checks on the final published source HEAD, present the exact draft PR request, obtain explicit confirmation of that exact request, then recheck for duplicates immediately before creation.",
+  "draftPrCreated": false,
+  "reviewOutcome": "Ship",
+  "references": [
+    "pipeline/feature2/implementation-review.md",
+    "pipeline/feature2/validation-report.md",
+    "pipeline/guardrails/release-policy.json"
+  ]
+}

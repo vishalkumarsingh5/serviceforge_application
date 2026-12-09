@@ -8,6 +8,7 @@ implementation-review checklist, and pre-tool secret-scanning hook.
 - `agents/` — Review Agent instructions for design, implementation, and PR reviews.
 - `skills/review-pr-skill/` — PR inspection and review reporting workflow.
 - `skills/create-pr-skill/` — optional, explicit, draft-only PR shipping workflow.
+- `guardrails/release-policy.json` — mandatory PR-creation policy enforced by the create-PR skill.
 - `instructions/` — post-test implementation-review checklist.
 - `hooks/` — secret scanning hook registration and scanner.
 - `.mcp.json.example` — non-active placeholder for environment-specific MCP setup.

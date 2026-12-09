@@ -15,7 +15,10 @@ This plan covers the test cases needed to verify the Feature 2 specification and
 | AC / Ref | Test Case | Category | Priority | Estimate | Dependencies / Mocks |
 |---|---|---|---|---|---|
 | AC-1; EDGE-Catalog | Retrieve the parts catalog and confirm it includes each cataloged part and its current available quantity. | API/Functional | P1 | 1 hour | Mock/in-memory catalog with at least three parts and known quantities. |
-| AC-1; Spec DOD-1 | Retrieve an individual catalog part and confirm its SKU/ID, name, and current available quantity. | API/Functional | P1 | 1 hour | Mock catalog endpoint or service method; known part fixture. |
+| AC-1; Spec DOD-1; Incremental Lookup | Retrieve a known part by ID after a reservation and confirm the response includes its ID, SKU, name, and updated available quantity. | API/Functional | P1 | 1 hour | Known part fixture; reserve stock before lookup. |
+| Spec DOD-1; Incremental Lookup | Retrieve an unknown part ID and verify HTTP 404 with an `ApiError` message. | Negative/API | P1 | 1 hour | MockMvc/controller endpoint; ID absent from catalog. |
+| Spec DOD-1; Incremental Lookup | Mutate a returned service/store part copy and verify the stored available quantity remains unchanged. | Unit/Defensive Copy | P1 | 1 hour | In-memory store and service; known part fixture. |
+| AC-3; Spec DOD; Incremental Lookup Regression | Reject a scheduled job whose non-null `technicianId` does not identify an existing technician, with no stock mutation or reservation. | Negative/Regression | P1 | 1 hour | Scheduled job fixture with unknown technician ID; stock snapshot. |
 | AC-2; AC-4 | Submit a valid one-part reservation for an existing scheduled job with a positive whole-number quantity. | API/Functional | P1 | 1.5 hours | Valid scheduled job, assigned technician, available part; transaction mock/store. |
 | AC-2; AC-5 | Submit a valid multi-part reservation for an existing scheduled job and confirm every line is processed. | API/Functional | P1 | 2 hours | Valid job and at least two parts with sufficient stock. |
 | AC-3; EDGE-UnknownJob | Submit a reservation with an unknown job ID and verify rejection before stock or reservation state changes. | Negative | P1 | 1 hour | Mock store with no matching job; catalog fixture. |
@@ -41,12 +44,19 @@ This plan covers the test cases needed to verify the Feature 2 specification and
 | AC-8; Spec DOD-7 | Reserve stock against one job and verify that stock reserved for that job is excluded from later availability calculations. | Integration | P1 | 1.5 hours | In-memory catalog with stock counters and reservation records. |
 | AC-9; Spec DOD-8 | Create a reservation and verify existing scheduled jobs and their start/end times remain unchanged, including the 45-minute travel-buffer policy. | Regression | P1 | 1.5 hours | Feature 1 technician/job fixtures and availability service. |
 | AC-9; TravelBuffer | Verify reservation operations do not create, remove, or modify the travel buffer between existing technician jobs. | Regression | P1 | 1.5 hours | Feature 1 availability service; scheduled technician jobs separated by less than or more than 45 minutes. |
-| METRIC-Oversell | Attempt and execute enough reservation scenarios to verify no successful request produces negative available stock. | Concurrency/Boundary | P1 | 2 hours | Synchronization-capable mock store or concurrent HTTP requests. |
-| METRIC-Atomicity | For each rejection category, verify the rejection creates no reservation and changes no part quantity. | Audit/Atomicity | P1 | 2 hours | Store snapshots before/after and fixtures for every rejection reason. |
-| METRIC-Latency | Measure reservation processing latency for successful and rejected requests and record median and 95th percentile. | Performance/Observability | P2 | 1.5 hours | Test harness, clock/timing instrumentation, repeated representative requests. |
-| METRIC-SuccessRejection | Exercise successful and rejected reservations and verify success/rejection counts can be grouped by reason. | Observability | P2 | 1.5 hours | Metrics collector or log/audit sink; known result fixtures. |
+| AC-5/AC-8; INV-Oversell | Verify through boundary and competing-request tests that no successful reservation produces negative available stock. | Concurrency/Boundary | P1 | 2 hours | Synchronization-capable mock store or concurrent HTTP requests. This verifies behavior, not metric collection. |
+| AC-6; INV-Atomicity | For rejection cases, verify no reservation is created and no part quantity changes. | Audit/Atomicity | P1 | 2 hours | Store snapshots before/after and fixtures for invalid job/status, unknown part, invalid quantity, and insufficient stock. This verifies behavior, not metric collection. |
 | Spec DOD-2; AC-2 | Verify a reservation with multiple positive whole-number parts records only after all requested lines are validated. | API/Atomicity | P1 | 1.5 hours | Valid job and multiple catalog fixtures. |
 | Spec DOD-4; AC-6 | Verify missing job, unscheduled job, unknown part, and invalid quantity each return a clear rejection and leave data unchanged. | Negative/Matrix | P1 | 2 hours | Parameterized fixtures for all rejection categories and store snapshots. |
+
+## Deferred Future Enhancement: Operational Metrics
+
+Operational instrumentation and reporting are deferred and are not exit criteria for this feature.
+When implemented as a future enhancement, verify oversell and atomicity counts (both target zero),
+reservation success rate, rejection rates grouped by reason, and processing-latency distribution
+(including median and 95th percentile) over a defined reporting period. Oversell and atomicity
+remain behavioral invariants covered by the current tests above; deferring their metric collection
+does not defer those correctness checks.
 
 ## Edge Case Coverage Summary
 
@@ -54,7 +64,12 @@ This plan covers the test cases needed to verify the Feature 2 specification and
 |---|---|
 | Unknown job ID | AC-3 / UnknownJob test |
 | Existing job with no booked technician slot or no technician assignment | AC-3 / NoTechnician test |
+| Scheduled job with unknown technician ID | Incremental Lookup Regression / UnknownTechnician test |
 | Job exists but is not scheduled | AC-3 / NonScheduledJob test |
+| Known individual part ID returns current quantity | `getPartReturnsCurrentQuantityForKnownId` |
+| Unknown individual part ID returns 404 `ApiError` | `getPartReturns404ApiErrorForUnknownId` |
+| Returned individual part cannot mutate stored stock | `findPartReturnsDefensiveCopiesThatCannotMutateStock` |
+| Scheduled job with unknown technician ID is rejected without mutation | `rejectsScheduledJobWithUnknownTechnicianWithoutMutation` |
 | Unknown part ID | AC-4 / UnknownPart test |
 | Quantity zero | AC-4 / QuantityZero test |
 | Negative quantity | AC-4 / QuantityNegative test |
@@ -75,7 +90,7 @@ This plan covers the test cases needed to verify the Feature 2 specification and
 |---|---|
 | AC-1 | Catalog retrieval and individual catalog-part retrieval tests |
 | AC-2 | Valid one-part and multi-part reservation tests |
-| AC-3 | Unknown job, missing technician, and non-scheduled job tests |
+| AC-3 | Unknown job, missing/unknown technician, and non-scheduled job tests |
 | AC-4 | Unknown part and invalid quantity/request tests |
 | AC-5 | Multi-part success, stock decrement, exact-quantity, and atomic reservation tests |
 | AC-6 | Insufficient stock, unavailable line, and no-association atomicity tests |
@@ -90,4 +105,3 @@ This plan covers the test cases needed to verify the Feature 2 specification and
 - No rejected request creates a reservation or changes stock.
 - Failed and successful reservation behavior is verified for at least valid, invalid, insufficient, duplicate, and sequential-stock scenarios.
 - Feature 1's 45-minute travel-buffer behavior is unchanged.
-- Rejection, success, and latency metrics can be collected for reporting when instrumentation is implemented.

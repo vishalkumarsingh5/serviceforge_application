@@ -114,12 +114,35 @@ This closes the live UI/API behavior verification for the exercised paths (INT-1
 close E-1 or E-2: verification still ran against a dirty worktree, so it is not evidence for a
 clean, exact published release revision.
 
+## Committed revision verification (2026-12-09 12:38 +05:30)
+
+**Result: backend test suite and frontend production build passed on the exact committed HEAD.**
+
+- Branch: `sdlc-improvements`.
+- Tested HEAD: `77b4d03c54a058d6e51be77dbee97268b925bb1c`.
+- The backend and frontend source trees had no working-tree modifications at test start. The
+  overall repository worktree remained dirty with 20 status entries, including unrelated changes
+  and untracked files; this was not a clean release worktree.
+
+| Command | Working directory | Result |
+|---|---|---|
+| `mvn test` | `backend` | **Passed** — 35 tests, 0 failures, 0 errors, 0 skipped; BUILD SUCCESS; total time 3.815 s. |
+| `npm.cmd run build` | `frontend` | **Passed** — Angular production build completed successfully; build hash `5a474ab90ca0218c`. |
+
+These commands ran with HEAD at the stated commit and no local changes in `backend/src` or
+`frontend/src`. The live browser/API interaction documented in the preceding section was performed
+earlier against the dirty working tree at `529855b3ae1100c1b1bacd68910ecb4dac946557`; this report
+does not claim that the live interaction itself was repeated on HEAD `77b4d03...`. Publication,
+whole-worktree cleanliness, and release-policy evidence are not established by these test/build
+results.
+
 ## Effort, Copilot use, and test automation
 
 - **Planning:** Active time was not separately tracked.
 - **Implementation:** Active time was not separately tracked.
-- **Verification:** Recorded runtimes were 3.314 s for the full Maven suite, 5.201 s for the
-  Feature 2-only Maven run, and 2.146 s for the latest Angular build.
+- **Verification:** The current committed-HEAD rerun took 3.815 s for `mvn test` and 2.113 s for
+  `npm.cmd run build`. Earlier recorded runtimes were 3.314 s for the full Maven suite, 5.201 s
+  for the Feature 2-only Maven run, and 2.146 s for an Angular build.
 - **GitHub Copilot:** Assisted with Feature 2 planning/documentation, backend and Angular
   implementation, test authoring, and acceptance-criteria coverage review.
 - **Automatic test execution:** Running `mvn test` from `backend` invokes Maven Surefire, which

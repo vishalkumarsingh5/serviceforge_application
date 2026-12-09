@@ -1,70 +1,65 @@
 # Feature 2 Final Implementation Review
 
-**Decision: Not ready to ship**
+**Decision: Not ready to ship (No-Ship).**
 
-## Scope and evidence
+## Scope and revision
 
-- Narrowed implementation review used the approved Feature 2 specification/DoD, metrics deferral
-  addendum, prior unresolved findings, focused incremental validation evidence, targeted lookup
-  and unknown-technician implementation/tests, and the ENV-1 release-policy conditions.
-- The live Angular-to-API verification in the validation report exercised successful reservation
-  and rejected-insufficient-stock paths against the running Spring Boot API on 2026-12-09.
-- Latest Maven run: `mvn test` in `backend` passed 35 tests on branch
-  `sdlc-improvements` at HEAD `529855b3ae1100c1b1bacd68910ecb4dac946557` with a dirty working tree.
-- Metrics are expressly deferred and are not a Feature 2 ship gate.
+Narrowed evidence reviewed: implementation-review checklist, the `Committed revision verification`
+and `Live Angular-to-API integration` validation-report sections, workflow state, and release
+policy. No tests were run and no application code/tests were modified.
+
+- Branch: `sdlc-improvements`.
+- Exact review HEAD: `77b4d03c54a058d6e51be77dbee97268b925bb1c`.
+- At test start, backend/frontend source trees were clean; the entire worktree had 21 dirty entries.
+- Exact-HEAD verification passed: `mvn test` ran 35 tests with 0 failures/errors/skips, and
+  `npm.cmd run build` completed successfully.
+- Historical live UI/API evidence was captured on `529855b3ae1100c1b1bacd68910ecb4dac946557`, on a
+  dirty tree, and is explicitly not claimed for HEAD `77b4d03...`.
+- The prior source diff between `529855b...` and `77b4d03...` covered six backend source/test files.
+- The branch has no upstream; PR search by `head:sdlc-improvements` found zero; owner/admin
+  confirmation for required checks and approvals is absent.
 
 ## Checklist results
 
 | Item | Status | Evidence |
 |---|---|---|
-| Requirements | **Pass** | The approved DoD includes individual catalog lookup and unknown/missing technician rejection; the targeted implementation and tests cover both. |
-| Test evidence | **Blocked** | The report identifies the branch, HEAD, dirty worktree, Maven result, Angular build, and live integration results. It does not establish a clean exact release snapshot. |
-| Correctness and business rules | **Pass** | Lookup returns current quantity and 404 for unknown IDs; store/service copies are defensive; unknown technician rejection leaves stock and reservation state unchanged. |
-| Integration and error handling | **Pass** | The live Angular UI sent a multi-part reservation to the API and received 201; the UI refreshed stock to match API GETs. An over-stock request returned 409 with visible error feedback, and subsequent API GETs confirmed no stock mutation. |
-| Architecture and compatibility | **Pass** | Incremental lookup follows existing controller/service/store conventions and introduces no database or external service. |
-| Regression and maintainability | **Pass** | Targeted diff is limited to lookup and unknown-technician coverage; 35 Maven tests pass on the documented dirty worktree. |
-| Documentation | **Pass** | The validation report discloses the dirty worktree, deferred metrics, prior mock-only evidence, and later live API integration results, including the remaining source-revision limitation. |
+| Requirements | **Pass for exact HEAD test/build scope** | The exact committed HEAD is identified and the Tester report records 35/35 backend tests and a successful frontend production build. |
+| Test evidence | **Pass for E-1 test/build evidence** | The report names exact HEAD `77b4d03...` and records both actual commands and pass results. This is not evidence for a live old-SHA UI/API rerun. |
+| Correctness and business rules | **Pass for verified exact-HEAD checks** | Exact-HEAD Maven tests passed, so the tested requirements/assertions are not unverified on that head. Historical live success/rejection behavior remains separately identified. |
+| Integration and error handling | **Not applicable to exact-HEAD retest claim** | Live UI/API behavior passed only on dirty SHA `529855b...`: 201 success and 409 no-mutation. The report does not claim that integration rerun on HEAD `77b4d03...`; this old-SHA evidence is not a replacement exact-HEAD evidence. |
+| Architecture and compatibility | **Pass at exact-HEAD test/build scope** | No source worktree changes were present in backend/frontend at test start, and exact-HEAD build/tests passed. Whole-worktree publication remains an E-2 gate, not an architecture finding. |
+| Regression and maintainability | **Pass for recorded exact-HEAD verification** | Maven and Angular verification passed on the exact head. The six-file source/test diff is historical context, not itself a remaining exact-revision blocker. |
+| Documentation | **Pass** | The report accurately separates exact-HEAD test/build evidence from the earlier dirty-tree live result and discloses publication/worktree limitations. |
 
 ## Blocking findings
 
-- **E-1 — Exact shipped revision is not verified.** The report identifies a dirty worktree at branch
-  `sdlc-improvements`, HEAD `529855b3ae1100c1b1bacd68910ecb4dac946557`, but dirty trees have no exact
-  committed snapshot and release policy requires review and tests on the exact source revision.
-  **Required correction:** preserve current changes while a human identifies the exact revision or
-  change set to test; Tester reruns affected verification on that exact revision before review.
-- **E-2 — Working tree is dirty.** PR/release policy requires a clean worktree and a published exact
-  source head; the review must not presume dirty changes are clean or committed.
-  **Required correction:** human direction for exact commit/worktree disposition and Tester
-  verification of the resulting source head.
-- **ENV-1 — Release policy remains unverifiable.** The environment cannot verify required
-  branch-protection/ruleset policy or PR/required-check status. Owner/admin confirmation is required
-  before PR creation or shipping.
-  **Required correction:** repository owner/admin verifies policy, exact required checks, source
-  publication, duplicate PR status, and human approvals.
-
-## Resolved UI findings
-
-- **H-1 resolved:** browser scenarios provide client behavior evidence with controlled fixtures.
-- **INT-1 resolved:** the validation report records live API evidence: a multi-part reservation
-  returned 201 with visible success and refreshed stock; an insufficient-stock request returned
-  409 with visible error and unchanged stock confirmed by API GETs. This closes the exercised
-  integration paths, not verification of a clean release revision.
+- **E-1 — Closed: exact-revision test/build evidence exists.** HEAD
+  `77b4d03c54a058d6e51be77dbee97268b925bb1c` is no longer unverified: exact-HEAD `mvn test` and
+  `npm.cmd run build` passed. This closes E-1 for exact-revision backend test and frontend build
+  evidence.
+- **Old-SHA integration disposition — No remaining E-1 blocker.** The live 201/409 integration
+  evidence was for `529855b3ae1100c1b1bacd68910ecb4dac946557`, not HEAD `77b4d03...`. Because the
+  report makes no exact-HEAD live claim, it is stale historical evidence for an exact-HEAD live
+  rerun, but it does not contradict or reopen the exact-HEAD Maven/build result that closes E-1.
+- **E-2 — Release worktree/source publication remains open.** The entire worktree has 21 dirty
+  entries and the branch has no upstream. No clean, published exact source is established.
+  **Required action:** Human identifies/preserves the intended source and records a clean,
+  published exact revision.
+- **ENV-1 — Required release policy/checks/approvals remain open.** No owner/admin policy/check or
+  required-human-approval confirmation is present. The zero-result duplicate-PR search and absence
+  of an upstream do not establish publication or required status.
+  **Required action:** Owner/admin verifies target required-check policy and required approvals on
+  the exact published source. Recheck duplicate PR status in the target repository.
 
 ## Non-blocking disposition
 
-- **Travel-buffer boundary test:** **not separately required by approved Feature 2 DOD.** The DOD
-  requires the 45-minute travel-buffer policy to remain unchanged. The existing
-  `reservationPreservesScheduledJobsAndTravelBufferConstant` assertion covers that non-mutation
-  requirement. The test-plan row for less-than/exactly/greater-than gaps is not an approved Feature
-  2 boundary requirement and may be excluded as a Feature 2 ship gate.
-- **Operational metrics:** resolved/deferred; no metrics instrumentation or collection evidence is
-  required.
+- **INT-1 historical/live behavior:** the exercised 201 success and 409 no-mutation paths passed on
+  dirty SHA `529855b...`; this evidence remains documented but does not assert exact-HEAD rerun.
+- Metrics remain deferred as previously approved and are not a Feature 2 ship gate.
 
 ## Final decision
 
-**No-Ship.** The implementation and targeted tests pass, and live UI-to-API integration is now
-verified for the exercised success and rejection paths. E-1 and E-2 remain because verification
-was performed on a dirty worktree rather than the exact clean, published release source. ENV-1
-remains because owner/admin confirmation of required release policy and checks is outstanding.
-Reconsider Ship only after the release source is identified and verified clean, and ENV-1 is
-resolved.
+**No-Ship.** E-1 is closed by exact-HEAD Maven and Angular verification. E-2 and ENV-1 remain
+material release gates, and the old-SHA live run does not add a remaining exact-revision blocker.
+Do not ship or create a PR. Reconsider after a clean, published exact source and owner/admin
+required-check/approval evidence are recorded.

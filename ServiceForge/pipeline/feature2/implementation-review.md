@@ -9,15 +9,22 @@ and `Live Angular-to-API integration` validation-report sections, workflow state
 policy. No tests were run and no application code/tests were modified.
 
 - Branch: `sdlc-improvements`.
-- Exact review HEAD: `77b4d03c54a058d6e51be77dbee97268b925bb1c`.
-- At test start, backend/frontend source trees were clean; the entire worktree had 21 dirty entries.
+- Selected release source: `77b4d03c54a058d6e51be77dbee97268b925bb1c`; exact-HEAD backend tests
+  and frontend build passed on this commit.
+- Current local branch HEAD is `d1fb4a714e2ee57be5de4e6f872356d27799a5ef`, a documentation-only
+  descendant of the selected release source; backend/frontend source is unchanged between them.
+- The entire worktree has 12 untracked entries. The user identifies these as intentional SDLC
+  assets; nevertheless, the release policy requires a clean worktree.
 - Exact-HEAD verification passed: `mvn test` ran 35 tests with 0 failures/errors/skips, and
-  `npm.cmd run build` completed successfully.
+  `npm.cmd run build` completed successfully on the selected release source.
 - Historical live UI/API evidence was captured on `529855b3ae1100c1b1bacd68910ecb4dac946557`, on a
   dirty tree, and is explicitly not claimed for HEAD `77b4d03...`.
 - The prior source diff between `529855b...` and `77b4d03...` covered six backend source/test files.
-- The branch has no upstream; PR search by `head:sdlc-improvements` found zero; owner/admin
-  confirmation for required checks and approvals is absent.
+- GitHub branch listing contains no `sdlc-improvements` branch, the local branch has no upstream,
+  and PR search across states for `head:sdlc-improvements` found zero.
+- The user reports repository-owner approval and that release checks were reviewed. No authoritative
+  required-check policy, exact check names/statuses on the selected source, or PR-head check evidence
+  is available in this review.
 
 ## Checklist results
 
@@ -41,15 +48,18 @@ policy. No tests were run and no application code/tests were modified.
   evidence was for `529855b3ae1100c1b1bacd68910ecb4dac946557`, not HEAD `77b4d03...`. Because the
   report makes no exact-HEAD live claim, it is stale historical evidence for an exact-HEAD live
   rerun, but it does not contradict or reopen the exact-HEAD Maven/build result that closes E-1.
-- **E-2 — Release worktree/source publication remains open.** The entire worktree has 21 dirty
-  entries and the branch has no upstream. No clean, published exact source is established.
-  **Required action:** Human identifies/preserves the intended source and records a clean,
-  published exact revision.
-- **ENV-1 — Required release policy/checks/approvals remain open.** No owner/admin policy/check or
-  required-human-approval confirmation is present. The zero-result duplicate-PR search and absence
-  of an upstream do not establish publication or required status.
-  **Required action:** Owner/admin verifies target required-check policy and required approvals on
-  the exact published source. Recheck duplicate PR status in the target repository.
+- **E-2 — Release worktree/source publication remains open.** The selected release commit is local;
+  no remote `sdlc-improvements` branch or upstream is present. The worktree also has 12 untracked
+  entries, even though the user identifies them as intentional SDLC assets. The release policy
+  requires both a clean worktree and a published source branch.
+  **Required action:** publish the selected source through the approved release workflow and
+  establish a clean release worktree without discarding unrelated assets.
+- **ENV-1 — Required release policy/check status remains unverified.** Repository-owner approval
+  and review of release checks are reported by the user. However, the required-check policy and
+  explicit pass statuses on the exact published source are not evidenced; no matching PR currently
+  exists on the searched branch.
+  **Required action:** record the authoritative required-check policy and each required check's
+  passing status on the exact published source/PR head, along with required human approvals.
 
 ## Non-blocking disposition
 
@@ -59,7 +69,8 @@ policy. No tests were run and no application code/tests were modified.
 
 ## Final decision
 
-**No-Ship.** E-1 is closed by exact-HEAD Maven and Angular verification. E-2 and ENV-1 remain
-material release gates, and the old-SHA live run does not add a remaining exact-revision blocker.
-Do not ship or create a PR. Reconsider after a clean, published exact source and owner/admin
+**No-Ship.** E-1 is closed by exact-source Maven and Angular verification. E-2 remains because the
+selected source is not published and the worktree is not clean. ENV-1 remains because required
+check policy and exact-source pass statuses are not evidenced, despite the user's owner-approval
+report. Do not ship or create a PR. Reconsider after a clean, published exact source and the
 required-check/approval evidence are recorded.

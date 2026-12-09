@@ -3,7 +3,7 @@
   "workflow": "serviceforge-sdlc",
   "feature": "Feature 2 — Stock and Parts Reservation",
   "featureTotalTokens": null,
-  "trackedTotalSinceBaselineTokens": 113781,
+  "trackedTotalSinceBaselineTokens": 143581,
   "trackingBaseline": {
     "establishedAt": "2026-12-08T15:49:34+05:30",
     "historicalUsage": "unknown",
@@ -108,6 +108,24 @@
       "totalTokens": 3300,
       "estimationMethod": "Review Agent's reported stage estimate.",
       "summary": "Reassessed the browser workflow evidence. The former missing-scenario UI finding was resolved; live frontend/backend integration remains blocked. Decision remains No-Ship."
+    },
+    {
+      "stage": "implementation_review",
+      "attempt": 4,
+      "estimatedInputTokens": 18000,
+      "estimatedOutputTokens": 6000,
+      "totalTokens": 24000,
+      "estimationMethod": "Post-hoc token estimate reported by the Review Agent.",
+      "summary": "Re-reviewed exact HEAD 77b4d03. E-1 closed for exact-HEAD backend tests and frontend build; E-2 and ENV-1 remain; No-Ship. Review-stage input and total estimates exceeded limits; the user later authorized one-time continuation."
+    },
+    {
+      "stage": "implementation_review",
+      "attempt": 5,
+      "estimatedInputTokens": 5000,
+      "estimatedOutputTokens": 800,
+      "totalTokens": 5800,
+      "estimationMethod": "Conservative character-count estimate for the narrowed reassessment of current worktree/remote branch state, release policy, and review artifacts.",
+      "summary": "Reassessed E-2 and ENV-1 after the user's owner-approval/release-check statement. E-2 remains due untracked worktree and unpublished source; ENV-1 remains because exact required-check policy and pass statuses are not evidenced. No-Ship."
     }
   ],
   "note": "Historical usage was not reliably collected. This is a warning, not a workflow block. Track every future stage from trackingBaseline; enforce the feature cap against trackedTotalSinceBaselineTokens without claiming lifetime usage is known."

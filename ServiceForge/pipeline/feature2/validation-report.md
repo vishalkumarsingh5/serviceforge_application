@@ -136,6 +136,36 @@ does not claim that the live interaction itself was repeated on HEAD `77b4d03...
 whole-worktree cleanliness, and release-policy evidence are not established by these test/build
 results.
 
+## Current published revision verification (2026-12-09 15:47 +05:30)
+
+**Result: backend tests and frontend production build passed on the current published HEAD.**
+
+- Branch: `sdlc-improvements`.
+- Tested HEAD: `052fc9d7295501f3f90958fca22784a1372eded0`.
+- `HEAD` matched `origin/sdlc-improvements`; the worktree was clean before and after verification.
+- No backend or frontend source files changed between this HEAD and tested commit
+  `77b4d03c54a058d6e51be77dbee97268b925bb1c`.
+
+| Command | Working directory | Result |
+|---|---|---|
+| `mvn test` | `backend` | **Passed** — 35 tests, 0 failures, 0 errors, 0 skipped; BUILD SUCCESS; total time 4.887 s. |
+| `npm.cmd run build` | `frontend` | **Passed** — Angular production build completed successfully; build hash `5a474ab90ca0218c`. |
+
+This exact-HEAD run supersedes the earlier test-evidence revision for release readiness. The
+repository-owner confirmed the required check dispositions and approval; branch protection/ruleset
+policy was not independently readable through the available GitHub tools.
+
+## Current release finding dispositions
+
+- **E-1 — Closed:** the current published HEAD has passing backend tests and frontend build.
+- **E-2 — Closed:** the source branch is published, local and remote heads match, and the worktree
+  is clean.
+- **INT-1 — Closed by human disposition:** the live UI/API success (201) and rejection/no-mutation
+  (409) paths passed on `529855b3ae1100c1b1bacd68910ecb4dac946557`. This report does not claim a
+  live browser rerun on `052fc9d`; the current backend tests and frontend build passed separately.
+- **ENV-1 — Closed by repository-owner confirmation:** required check dispositions and approval
+  were confirmed by the user; both named build/test commands passed on current HEAD.
+
 ## Effort, Copilot use, and test automation
 
 - **Planning:** Active time was not separately tracked.

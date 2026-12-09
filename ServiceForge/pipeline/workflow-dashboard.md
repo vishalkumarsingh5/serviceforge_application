@@ -4,30 +4,33 @@
 |---|---|
 | Feature | Feature 2 — Stock and Parts Reservation |
 | Snapshot | 2026-12-09 |
-| Workflow state last verified | 2026-12-09 12:56 (+05:30) |
+| Workflow state last verified | 2026-12-09 15:52 (+05:30) |
 
 ## Current status
 
 | Item | Status |
 |---|---|
-| Stage | Implementation Review |
+| Stage | Optional Draft PR |
 | Workflow | **Blocked** |
-| Last agent | Review Agent |
+| Last agent | Draft PR workflow |
 | Next agent | Human |
-| Review outcome | **No-Ship** |
-| PR status | No published `sdlc-improvements` branch/upstream; PR search across states returned zero. |
+| Review outcome | **Ship** |
+| PR status | No matching PR found for `sdlc-improvements` → `c3-shipping-sharing`; none created. |
 
 ## Verification and retries
 
-- Selected release commit `77b4d03c54a058d6e51be77dbee97268b925bb1c`: `mvn test` passed 35 tests
-  with 0 failures/errors/skips, and `npm.cmd run build` passed. The current local HEAD is
-  documentation-only descendant `d1fb4a714e2ee57be5de4e6f872356d27799a5ef`.
-- Worktree currently has 12 untracked entries, reported as intentional SDLC assets; it is not clean.
+- Current branch HEAD `052fc9d7295501f3f90958fca22784a1372eded0` is published on
+  `origin/sdlc-improvements`; local and remote refs match and the worktree is clean.
+- On that exact HEAD, `mvn test` passed 35 tests (0 failures/errors/skips) and
+  `npm.cmd run build` passed (hash `5a474ab90ca0218c`). No backend/frontend source changed since
+  the previously tested commit `77b4d03c54a058d6e51be77dbee97268b925bb1c`.
+- Current implementation review and validation evidence record **Ship** and the resolution of
+  E-1, E-2, INT-1, and ENV-1.
 - Historical live integration passed on dirty HEAD `529855b3ae1100c1b1bacd68910ecb4dac946557`:
   multi-part reservation returned 201 and refreshed stock; insufficient-stock request returned
   409 and left stock unchanged. The report explicitly does not claim this live run on 77b4d03.
-- The latest implementation review completed within budget on a narrowed evidence set; decision:
-  **No-Ship**.
+- Latest implementation review: **Ship**; finding dispositions are recorded in the implementation
+  review and validation report.
 - Automated Debug → Developer → Tester retry cycles: **0 / 3**.
 
 ## Token usage
@@ -42,13 +45,17 @@
 
 ## Blockers and dispositions
 
-- **E-1 (closed):** Exact-HEAD backend tests and frontend build passed on
-  `77b4d03c54a058d6e51be77dbee97268b925bb1c`. The old-SHA live run does not reopen this exact
-  revision gate.
-- **E-2 (open):** Selected release source is not published; local branch has no upstream, and 12
-  untracked entries mean the worktree is not clean.
-- **ENV-1 (open):** User reports owner approval and review of release checks, but the authoritative
-  required-check policy and explicit pass statuses on the exact published source are not recorded.
+- **E-1 (closed):** Backend tests and frontend build passed on current HEAD
+  `052fc9d7295501f3f90958fca22784a1372eded0`.
+- **E-2 (closed):** Current source branch is published and the worktree is clean.
+- **INT-1 (closed by human disposition):** Live UI/API 201 success and 409 rejection/no-mutation
+  evidence is recorded at `529855b3ae1100c1b1bacd68910ecb4dac946557`; no live browser rerun is
+  claimed on `052fc9d`.
+- **ENV-1 (closed by owner confirmation):** Required check dispositions and approval were
+  confirmed by the user; both checks passed on current HEAD.
+- **Optional PR check policy (blocked):** GitHub MCP cannot read target branch protection/rulesets.
+  Human confirmation of the complete required-check set for `c3-shipping-sharing` is still needed
+  before draft creation.
 - **INT-1 (historical):** Live UI-to-API success and rejection paths passed only at
   `529855b3ae1100c1b1bacd68910ecb4dac946557`; no live rerun is claimed on 77b4d03.
 - **F-1 (resolved):** Operational metrics are deferred to a future enhancement and are not a
@@ -70,13 +77,9 @@
 
 ## Next actions
 
-1. **Human:** publish selected release source and establish a clean release worktree without
-   discarding intentional assets.
-2. Record authoritative required-check policy, passing statuses on exact published source/PR head,
-   and required human approvals.
-3. **Review Agent:** reconsider Ship/No-Ship after E-2 and ENV-1 are resolved.
-4. Revisit PR preparation only after a current **Ship** review and all release-policy gates
-   pass. PR creation and shipping are not automatic.
+1. **Human:** confirm the authoritative required-check set for target branch `c3-shipping-sharing`.
+2. Prepare the exact draft request, manually scan title/body for secrets, obtain explicit
+   confirmation, and recheck for duplicates immediately before creation.
 
 ## Sources
 

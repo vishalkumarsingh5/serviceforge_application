@@ -3,7 +3,7 @@
   "workflow": "serviceforge-sdlc",
   "feature": "Feature 2 — Stock and Parts Reservation",
   "featureTotalTokens": null,
-  "trackedTotalSinceBaselineTokens": 143581,
+  "trackedTotalSinceBaselineTokens": 158681,
   "trackingBaseline": {
     "establishedAt": "2026-12-08T15:49:34+05:30",
     "historicalUsage": "unknown",
@@ -126,6 +126,24 @@
       "totalTokens": 5800,
       "estimationMethod": "Conservative character-count estimate for the narrowed reassessment of current worktree/remote branch state, release policy, and review artifacts.",
       "summary": "Reassessed E-2 and ENV-1 after the user's owner-approval/release-check statement. E-2 remains due untracked worktree and unpublished source; ENV-1 remains because exact required-check policy and pass statuses are not evidenced. No-Ship."
+    },
+    {
+      "stage": "optional_draft_pr",
+      "attempt": 1,
+      "estimatedInputTokens": 9000,
+      "estimatedOutputTokens": 1200,
+      "totalTokens": 10200,
+      "estimationMethod": "Conservative post-hoc character-count estimate for prerequisite review, repository/policy inspection, source-to-target diff review, test execution review, and draft-PR preparation.",
+      "summary": "Verified clean published HEAD 052fc9d, reran backend tests (35 passed) and frontend build successfully, and confirmed no duplicate PR. The user authorized one-time continuation; future optional-stage limits remain unchanged."
+    },
+    {
+      "stage": "optional_draft_pr",
+      "attempt": 2,
+      "estimatedInputTokens": 4000,
+      "estimatedOutputTokens": 900,
+      "totalTokens": 4900,
+      "estimationMethod": "Consistent character-count estimate for updating the current-revision implementation review, validation evidence, workflow state, and dashboard after human approval.",
+      "summary": "Updated review and validation evidence for published HEAD 052fc9d; E-1, E-2, INT-1, and ENV-1 are recorded resolved with limitations disclosed. PR creation remains pending authoritative target-branch check-policy confirmation and exact request confirmation."
     }
   ],
   "note": "Historical usage was not reliably collected. This is a warning, not a workflow block. Track every future stage from trackingBaseline; enforce the feature cap against trackedTotalSinceBaselineTokens without claiming lifetime usage is known."

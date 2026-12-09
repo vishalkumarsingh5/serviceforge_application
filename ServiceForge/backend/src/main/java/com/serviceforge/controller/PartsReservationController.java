@@ -32,6 +32,13 @@ public class PartsReservationController {
         return ResponseEntity.ok(partsReservationService.getParts());
     }
 
+    @GetMapping("/parts/{id}")
+    public ResponseEntity<?> getPart(@PathVariable Long id) {
+        return partsReservationService.findPart(id)
+                .<ResponseEntity<?>>map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.status(404).body(new ApiError("No part with id " + id)));
+    }
+
     @PostMapping("/jobs/{jobId}/reservations")
     public ResponseEntity<?> reserveParts(
             @PathVariable Long jobId,

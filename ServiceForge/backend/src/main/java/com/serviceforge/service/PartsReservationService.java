@@ -30,6 +30,10 @@ public class PartsReservationService {
         return dataStore.getAllParts();
     }
 
+    public synchronized Optional<Part> findPart(Long id) {
+        return dataStore.findPart(id);
+    }
+
     public synchronized PartReservation reserveParts(
             Long jobId, String idempotencyKey, PartReservationRequest request) {
         String normalizedKey = validateIdempotencyKey(idempotencyKey);

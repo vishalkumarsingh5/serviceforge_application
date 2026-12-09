@@ -40,6 +40,29 @@ class PartsReservationControllerTest {
     }
 
     @Test
+    void getPartReturnsCurrentQuantityForKnownId() throws Exception {
+        mockMvc.perform(post("/api/jobs/1/reservations")
+                        .header("Idempotency-Key", "lookup-current-stock")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"items\":[{\"partId\":101,\"quantity\":3}]}"))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/parts/101"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(101))
+                .andExpect(jsonPath("$.sku").value("FLT-100"))
+                .andExpect(jsonPath("$.name").value("HVAC Air Filter"))
+                .andExpect(jsonPath("$.availableQuantity").value(17));
+    }
+
+    @Test
+    void getPartReturns404ApiErrorForUnknownId() throws Exception {
+        mockMvc.perform(get("/api/parts/999"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("No part with id 999"));
+    }
+
+    @Test
     void reservesOnePartThroughApiAndDecrementsStock() throws Exception {
         mockMvc.perform(post("/api/jobs/1/reservations")
                         .header("Idempotency-Key", "api-one")

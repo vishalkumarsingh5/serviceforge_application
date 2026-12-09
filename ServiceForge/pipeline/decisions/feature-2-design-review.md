@@ -33,3 +33,22 @@
 
 **Ready for implementation** — critic validation is out of scope and the idempotency-key contract
 is defined above.
+
+## Focused Addendum — Individual Part Lookup and Technician Assignment
+
+**Readiness: Ready** for the approved individual-part lookup and technician-assignment
+interpretation.
+
+- The requirements and specification now include both catalog-wide retrieval and retrieval by
+  part ID. The selected `GET /api/parts/{id}` contract is consistent with the existing API:
+  return `200` with the part's current available quantity, or `404` using the existing `ApiError`
+  shape for an unknown ID.
+- A scheduled job with a non-null `technicianId` identifying an existing technician satisfies
+  the booked-slot requirement. This is a bounded eligibility check; it does not create or assign
+  a technician.
+- **Risk:** `MockDataStore.findPart` returns a live `Part`. The lookup must preserve defensive-copy
+  and read-only behavior so callers cannot mutate stored inventory, while returning the current
+  quantity.
+
+**Recommendation:** Implement the endpoint using the established response/error conventions and
+protect the store's live object from external mutation. Keep metrics deferred and out of scope.

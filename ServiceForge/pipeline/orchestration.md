@@ -101,8 +101,127 @@ before planning and implementation, and an implementation review after successfu
   and no material blocker remains. Otherwise recommend No-Ship and state the corrective action or
   human decision needed.
 
+### No-Ship resolution
+
+When the implementation review returns **No-Ship**, the Review Agent must update the review report
+and `pipeline/workflow-state.json`: set the outcome to No-Ship, status to `blocked`, record blocking
+finding IDs, and name the next agent and a specific `nextAction`.
+
+- Route unresolved requirement, scope, design, or policy decisions to **Human**. If the human
+  approves a specification or decision change, send it through the appropriate BA/Architect
+  artifact update before implementation resumes.
+- Route a reproducible verification failure to **Debug Agent**, then follow the existing
+  Debug → Developer → Tester retry loop. Route a known implementation gap in approved scope to
+  **Developer Agent**, followed by **Tester Agent** verification. Route missing or stale test
+  evidence without a known defect to **Tester Agent**.
+- After the blockers are resolved, the Tester updates validation evidence and the Review Agent
+  reviews the corrected, tested revision again. Keep the workflow blocked until that review is
+  complete. No-Ship does not automatically approve a fix, change scope, create a PR, or authorize
+  shipping.
+
 The repository's pre-tool secrets-scanning hook applies when writing review artifacts. Do not put
 secret values in specifications, test reports, or review reports.
+
+## Shared project memory
+
+Treat project memory as a shared, cross-agent retrieval service, not as the source of truth or a
+copy of conversation history. The Memory Agent maintains it; any workflow agent may retrieve
+relevant knowledge.
+
+- **Read memory** at task start when prior project or feature context may apply, and just in time
+  before a design, implementation, debugging, or review decision that may depend on earlier work.
+  Retrieve at most 3 relevant records per stage, each no more than 75 estimated tokens, within the
+  500-token task budget. Prioritize confirmed applicable decisions/rules, reusable lessons and
+  procedures, then recurring review findings. Verify each against current canonical files;
+  superseded or conflicting memory is not authoritative.
+- **Write memory only when a workflow event produces an eligible result:** a durable lesson
+  confirmed by resolution or verification; an approved decision recorded in its canonical
+  artifact; a review finding that recurs across reviews or changes; or a procedure successfully
+  verified and reusable in other work. First update the canonical artifact, then ask the Memory
+  Agent to store a concise, source-linked summary. Label its type and status; never store an
+  unapproved decision as confirmed.
+- **Keep only:** Durable lessons, approved decisions, recurring review findings, and reusable
+  procedures. A workflow event by itself is not a memory candidate.
+- **Do not keep:** Temporary stage/status, retry counts, next-agent assignments, transient
+  blockers or open questions, full reports, logs, prompts, responses, or details already captured
+  in canonical artifacts. Track current workflow status in `pipeline/workflow-state.json` and
+  keep full evidence in the relevant report. Never store secrets.
+- **Archive:** Superseded decisions, invalidated source-linked facts, and feature-specific
+  findings or lessons at feature close unless they remain reusable. Do not expire durable
+  decisions by age alone; recheck their source when retrieved. The current memory tooling lacks a
+  dedicated archive command, so report required maintenance and do not claim an entry was archived
+  unless the store was updated.
+
+Memory retrieval and maintenance are best-effort: the implementation has known limitations in
+source validation, metadata updates, token estimation, and concurrent writes (see
+`pipeline/decisions/memory-audit-report.md`). Verify successful reads and writes; serialize writes
+through the Memory Agent to avoid lost updates. If memory is unavailable or cannot be verified,
+continue from canonical project artifacts and report the limitation rather than assuming memory
+was updated.
+
+## Workflow state tracking
+
+Every agent participating in an SDLC or optional shipping stage must update
+`pipeline/workflow-state.json` when the stage starts and whenever it completes, fails, or needs
+human review. Keep it as a compact status record; put evidence and detailed findings in the
+stage's existing report.
+
+- Set `current_stage`, `status`, and `lastAgent` for the stage being handled.
+- On completion, set `status` to `completed` and `nextAgent` to the next responsible agent or
+  workflow role. On failure, use `failed` or `blocked` as appropriate and record the next action.
+- If human review is required, set `status` to `blocked`, set `nextAgent` to `Human`, and state
+  the decision needed in `nextAction`.
+- Track blocking finding IDs in `failureIds`; keep `failureReason` brief. Clear or remove findings
+  when resolved, and update the status and next action accordingly.
+- Increment `retryCount` for each completed automated Debug → Developer → Tester retry cycle, not
+  for the initial Tester run. Do not exceed `maxRetries` (3). After the limit, set the state to
+  blocked and route `nextAgent` to `Human`.
+- Keep `lastVerifiedAt` current when verification or review evidence is updated. Do not copy
+  detailed test output or review content already recorded in reports into the state file.
+- Keep token usage separate in `pipeline/token-usage.json`; do not add token metrics to the
+  workflow state.
+
+### Token-budget enforcement
+
+Before each stage, read `pipeline/guardrails/token-budget.json` and apply that stage's input,
+output, and total limits. Track each stage invocation (including retries) in
+`pipeline/token-usage.json`; update the tracked total from recorded invocation totals. Use provider
+usage metadata when available, otherwise a consistent estimate. Unknown historical usage is a
+warning, not a workflow block: establish a tracking baseline before the next stage, keep lifetime
+`featureTotalTokens` unknown, and enforce the feature cap against tracked usage from the baseline.
+Record input, output, and total tokens for every future stage invocation. If a future stage remains
+unmeasurable after applying the consistent estimator, pause automatic progression before starting
+another stage and resolve its usage record.
+
+- At the configured warning threshold, narrow context and summarize progress without skipping
+  required work.
+- If any stage limit or the feature total limit is reached or exceeded, stop the current stage and
+  all automatic progression. Record the invocation and concise summary in `token-usage.json`.
+- Update `workflow-state.json`: keep the current stage, set `status` to `blocked`, set `lastAgent`
+  to the agent that reached the limit, set `nextAgent` to `Human`, add
+  `TOKEN-STAGE-BUDGET` or `TOKEN-FEATURE-BUDGET` to `failureIds`, and describe the limit and
+  requested decision in `failureReason` and `nextAction`.
+- Continue only after explicit human approval to re-scope or authorize a budget change. Record the
+  approved change in `token-budget.json` before resuming. Never increase a limit or resume
+  automatically.
+
+Record estimated input, output, and total tokens for each invocation, with a short summary only.
+Total equals input plus output. Never store full prompts, responses, or transcripts.
+
+Example `stageRuns` entry in `pipeline/token-usage.json`:
+
+```json
+"stageRuns": [
+  {
+    "stage": "developer",
+    "attempt": 1,
+    "estimatedInputTokens": 12000,
+    "estimatedOutputTokens": 2500,
+    "totalTokens": 14500,
+    "summary": "Implemented the approved reservation changes."
+  }
+]
+```
 
 ## Optional: user-invoked draft PR workflow
 

@@ -17,6 +17,9 @@ distinct and assess readiness against the evidence relevant to each stage.
 - **After testing:** Read and apply
   `.github/instructions/review-checklist.instructions.md` to the approved requirements, current
   implementation, and Tester validation report. Decide whether the feature is ready to ship.
+- **After a No-Ship decision:** Update `pipeline/workflow-state.json` with the blocked status,
+  blocking finding IDs, `nextAgent`, and a specific `nextAction`, following the No-Ship resolution
+  routing in `pipeline/orchestration.md`. Do not treat the decision as approval to ship.
 - **Pull request review:** When asked to review a GitHub pull request, load and follow
   `.github/skills/review-pr-skill/SKILL.md`. Keep the review focused on actionable findings and
   the appropriate review recommendation; do not post a GitHub review unless explicitly asked.

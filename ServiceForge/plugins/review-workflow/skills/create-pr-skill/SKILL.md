@@ -8,6 +8,15 @@ description: Use only when explicitly asked to prepare and create a draft pull r
 This is an optional, user-invoked shipping workflow. Create draft pull requests only; never approve
 or merge a pull request.
 
+Before assessing readiness, read the plugin's `guardrails/release-policy.json` (relative to the
+plugin root) and enforce every `pull_request_creation` gate. The bundled policy is required. When
+running inside the source repository, require `pipeline/guardrails/release-policy.json` to exist,
+be valid, and match the bundled policy. In a standalone plugin installation, the bundled policy
+is authoritative. Stop if the applicable policy is missing or invalid, the repository and
+bundled policies differ, or any required condition is false or unverified. Do not waive the gates.
+Re-read and recheck the policy immediately before any creation attempt. The `shipping` section
+does not authorize merge or release; this skill never performs either action.
+
 ## Preconditions
 
 1. Read the applicable feature specification, Tester validation report, and implementation review.
@@ -61,8 +70,9 @@ or merge a pull request.
      and require human verification before retrying.
    The check-and-create sequence is not atomic; this recovery step avoids blind duplicate attempts.
 6. If the host has no supported creation operation, do not use shell, direct API, or another
-   unapproved route. Return the confirmed request in copy-ready form and state clearly that no PR
-   was created.
+   unapproved route. Return a copy-ready handoff only if every `pull_request_creation` policy gate
+   has passed; otherwise report the blocker without preparing a creation handoff. State clearly
+   that no PR was created.
 7. After successful creation, report the PR URL and verify it is open and marked draft. If
    verification is unavailable, state that creation could not be independently confirmed.
 

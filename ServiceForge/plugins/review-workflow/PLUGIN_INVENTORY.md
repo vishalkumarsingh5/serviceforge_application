@@ -8,6 +8,8 @@
 
 - `skills/review-pr-skill/SKILL.md` — PR context gathering, diff review, findings, and reporting.
 - `skills/create-pr-skill/SKILL.md` — optional, explicitly invoked, confirmed draft-PR workflow.
+- `guardrails/release-policy.json` — required PR-creation and shipping conditions used by the
+  draft-PR skill.
 
 ## Hook and instructions
 

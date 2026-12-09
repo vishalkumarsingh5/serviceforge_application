@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "workflow": "serviceforge-sdlc",
+  "unit": "estimated_tokens",
+  "accounting": {
+    "prefer_provider_usage_metadata": true,
+    "when_unavailable": "Use one consistent estimator; unknown values are not zero.",
+    "total_definition": "estimated_input_tokens + estimated_output_tokens",
+    "store": "Record per-stage input, output, and total in pipeline/token-usage.json; retain only a short summary, never full prompts or responses.",
+    "historical_usage_unknown": {
+      "behavior": "Warn and continue; do not treat unknown historical usage as zero.",
+      "tracking_baseline": "Establish before the next workflow stage and track every future stage invocation.",
+      "feature_total": "Keep the lifetime featureTotalTokens unknown. Enforce the feature cap against tracked usage since the baseline and do not claim the lifetime cap is verified."
+    },
+    "future_stage_tracking": {
+      "required": true,
+      "measurement": "Use provider usage metadata, otherwise the same consistent estimator for every stage.",
+      "unavailable": "Record the stage usage as unresolved and pause automatic progression before starting another stage until it can be estimated."
+    }
+  },
+  "stage_budgets": {
+    "ba": {
+      "max_input_tokens": 8000,
+      "max_output_tokens": 4000,
+      "max_total_tokens": 12000
+    },
+    "architect": {
+      "max_input_tokens": 8000,
+      "max_output_tokens": 4000,
+      "max_total_tokens": 12000
+    },
+    "design_review": {
+      "max_input_tokens": 7000,
+      "max_output_tokens": 3000,
+      "max_total_tokens": 10000
+    },
+    "planning": {
+      "max_input_tokens": 7000,
+      "max_output_tokens": 3000,
+      "max_total_tokens": 10000
+    },
+    "developer": {
+      "max_input_tokens": 14000,
+      "max_output_tokens": 10000,
+      "max_total_tokens": 24000
+    },
+    "tester": {
+      "max_input_tokens": 10000,
+      "max_output_tokens": 6000,
+      "max_total_tokens": 16000
+    },
+    "debug": {
+      "max_input_tokens": 5000,
+      "max_output_tokens": 3000,
+      "max_total_tokens": 8000
+    },
+    "implementation_review": {
+      "max_input_tokens": 8000,
+      "max_output_tokens": 4000,
+      "max_total_tokens": 12000
+    },
+    "optional_draft_pr": {
+      "max_input_tokens": 5000,
+      "max_output_tokens": 3000,
+      "max_total_tokens": 8000
+    }
+  },
+  "retry_policy": {
+    "max_cycles": 3,
+    "cycle": ["debug", "developer", "tester"],
+    "max_tokens_per_cycle": 48000
+  },
+  "feature_budget": {
+    "max_total_tokens": 280000,
+    "includes_optional_draft_pr": true,
+    "includes_max_retry_cycles": 3,
+    "reserve_tokens": 24000,
+    "scope_if_historical_usage_unknown": "Cumulative tracked usage since the tracking baseline; lifetime usage remains unknown."
+  },
+  "overrun_policy": {
+    "warning_threshold_percent": 80,
+    "at_warning": "Narrow context to relevant canonical sources and summarize progress without skipping required work.",
+    "stage_budget_exceeded": {
+      "record_usage": true,
+      "update_workflow_state": true,
+      "failure_id": "TOKEN-STAGE-BUDGET",
+      "workflow_status": "blocked",
+      "next_agent": "Human",
+      "stop_automatic_progression": true,
+      "require_explicit_human_approval": true
+    },
+    "feature_budget_exceeded": {
+      "record_usage": true,
+      "update_workflow_state": true,
+      "failure_id": "TOKEN-FEATURE-BUDGET",
+      "workflow_status": "blocked",
+      "next_agent": "Human",
+      "stop_automatic_progression": true,
+      "require_explicit_human_approval": true
+    },
+    "usage_unknown": {
+      "treat_as_zero": false,
+      "behavior": "warning",
+      "stop_automatic_progression": false,
+      "require_human_budget_baseline": false,
+      "establish_tracking_baseline_before_next_stage": true,
+      "require_tracking_for_future_stages": true
+    },
+    "automatic_budget_increase": false
+  },
+  "approved_overrun_exceptions": [
+    {
+      "stage": "developer",
+      "attempt": 1,
+      "approved_at": "2026-12-08T16:14:24+05:30",
+      "input_estimate_tokens": 15696,
+      "input_limit_tokens": 14000,
+      "total_estimate_tokens": 16596,
+      "total_limit_tokens": 24000,
+      "authorization": "One-time continuation to Tester; do not increase the Developer limits for future invocations."
+    },
+    {
+      "stage": "tester",
+      "attempt": 1,
+      "approved_at": "2026-12-08T16:18:33+05:30",
+      "input_estimate_tokens": 25000,
+      "input_limit_tokens": 10000,
+      "total_estimate_tokens": 26000,
+      "total_limit_tokens": 16000,
+      "authorization": "One-time continuation from the completed Tester stage to the requested manual Angular review and implementation review; do not increase Tester limits for future invocations."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "workflow": "serviceforge-sdlc",
+  "feature": "Feature 2 — Stock and Parts Reservation",
+  "lastVerifiedAt": "2026-12-09T11:04:23+05:30",
+  "current_stage": "implementation_review",
+  "status": "blocked",
+  "lastAgent": "Review Agent",
+  "nextAgent": "Human",
+  "retryCount": 0,
+  "maxRetries": 3,
+  "failureIds": ["E-1", "E-2", "ENV-1"],
+  "failureReason": "INT-1 is closed: live UI-to-API evidence records a 201 multi-part reservation with refreshed stock and a 409 insufficient-stock rejection with no stock mutation. No-Ship remains because verification is on the dirty sdlc-improvements worktree rather than a clean, exact published release source, and ENV-1 is unresolved.",
+  "nextAction": "Human: identify the exact release source and arrange verification in a clean, published worktree without discarding unrelated changes. Owner/admin must verify release policy and required checks. Then rerun required tests on that exact source and request a fresh implementation review. Preserve all local changes; do not ship or create a PR.",
+  "draftPrCreated": false,
+  "reviewOutcome": "No-Ship",
+  "references": [
+    "pipeline/feature2/implementation-review.md",
+    "pipeline/feature2/c3-shipping-readiness-report.md"
+  ]
+}

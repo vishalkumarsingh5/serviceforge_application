@@ -8,6 +8,12 @@ description: Use only when the user explicitly asks to create a draft pull reque
 This is an optional, user-invoked shipping workflow. It is not an automatic SDLC stage. Create
 draft pull requests only; never approve or merge a pull request.
 
+Before evaluating creation readiness, read `pipeline/guardrails/release-policy.json` and enforce
+its `pull_request_creation` requirements. If the file is missing, invalid, conflicts with this
+skill, or any required condition is false or unverified, stop and report the blocker. Do not waive
+policy conditions or proceed to PR creation until every condition and the explicit user
+confirmation are satisfied.
+
 ## Preconditions
 
 1. Read `pipeline/orchestration.md`, the applicable feature specification, Tester validation

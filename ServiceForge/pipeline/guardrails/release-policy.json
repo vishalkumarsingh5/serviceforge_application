@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "policy": "serviceforge-release-guardrails",
+  "pull_request_creation": {
+    "user_invoked_only": true,
+    "explicit_confirmation_required": true,
+    "draft_only": true,
+    "required_conditions": [
+      "Latest implementation review is Ship and applies to the exact tested source revision.",
+      "Required tests pass on that revision; missing, stale, or partial evidence blocks creation.",
+      "Working tree is clean and the source branch is published to the intended repository.",
+      "No matching PR exists for the repository, qualified source branch, and target branch in any state.",
+      "Required check policy is verified and every required check passes on the exact source head.",
+      "Confirmed PR title and description are checked for secrets before submission."
+    ],
+    "duplicate_detection": {
+      "states": ["open", "closed", "merged"],
+      "if_match_exists": "stop_and_report_for_human_direction",
+      "if_status_unavailable": "block"
+    },
+    "required_checks": {
+      "policy_source": "target_branch_protection_or_ruleset",
+      "if_policy_unavailable": "block_until_owner_or_admin_confirms_required_checks",
+      "passing_status": "success_on_exact_source_head",
+      "blocking_statuses": ["failure", "pending", "missing", "unavailable", "skipped"],
+      "status_exception": "An owner/admin may confirm from authoritative policy that a check is not applicable or not required; record the disposition and never treat an absent or skipped result as a pass."
+    },
+    "creation_capability_unavailable": "return_copy_ready_manual_handoff_and_state_no_pr_was_created",
+    "unapproved_creation_fallbacks_allowed": false
+  },
+  "shipping": {
+    "required_conditions": [
+      "Latest implementation review is Ship and applies to the exact PR head revision.",
+      "Required tests and repository-required CI checks pass on the exact PR head.",
+      "No blocking review findings or required checks remain unresolved.",
+      "Required human reviews and approvals under repository policy are complete.",
+      "PR is explicitly marked ready for review; draft status alone is not shipping approval.",
+      "Authorized human explicitly approves the merge or release action."
+    ],
+    "if_required_policy_or_status_unavailable": "block_until_verified_by_repository_owner_or_admin",
+    "assistant_may_approve": false,
+    "assistant_may_merge_or_release": false,
+    "automatic_shipping_allowed": false
+  }
+}

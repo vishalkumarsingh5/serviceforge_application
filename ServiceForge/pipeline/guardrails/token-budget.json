@@ -152,6 +152,18 @@
       "total_estimate_tokens": 10200,
       "total_limit_tokens": 8000,
       "authorization": "One-time continuation after the user authorized updating and publishing the review evidence; future optional draft-PR limits remain unchanged."
+    },
+    {
+      "stage": "optional_draft_pr",
+      "attempt": 4,
+      "approved_at": "2026-12-09T16:05:00+05:30",
+      "input_estimate_tokens": 6500,
+      "input_limit_tokens": 5000,
+      "output_estimate_tokens": 1200,
+      "output_limit_tokens": 3000,
+      "total_estimate_tokens": 7700,
+      "total_limit_tokens": 8000,
+      "authorization": "One-time continuation after the user explicitly authorized proceeding following the optional draft-PR input-budget overrun; future optional draft-PR limits remain unchanged."
     }
   ]
 }

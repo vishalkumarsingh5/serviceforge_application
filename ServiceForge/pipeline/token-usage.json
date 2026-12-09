@@ -3,7 +3,7 @@
   "workflow": "serviceforge-sdlc",
   "feature": "Feature 2 — Stock and Parts Reservation",
   "featureTotalTokens": null,
-  "trackedTotalSinceBaselineTokens": 158681,
+  "trackedTotalSinceBaselineTokens": 169381,
   "trackingBaseline": {
     "establishedAt": "2026-12-08T15:49:34+05:30",
     "historicalUsage": "unknown",
@@ -134,7 +134,7 @@
       "estimatedOutputTokens": 1200,
       "totalTokens": 10200,
       "estimationMethod": "Conservative post-hoc character-count estimate for prerequisite review, repository/policy inspection, source-to-target diff review, test execution review, and draft-PR preparation.",
-      "summary": "Verified clean published HEAD 052fc9d, reran backend tests (35 passed) and frontend build successfully, and confirmed no duplicate PR. The user authorized one-time continuation; future optional-stage limits remain unchanged."
+      "summary": "Verified clean published HEAD 052fc9d, reran backend tests (35 passed) and frontend build successfully, and confirmed no duplicate PR. The user authorized one-time continuation after the input estimate exceeded the optional-stage limit."
     },
     {
       "stage": "optional_draft_pr",
@@ -144,6 +144,24 @@
       "totalTokens": 4900,
       "estimationMethod": "Consistent character-count estimate for updating the current-revision implementation review, validation evidence, workflow state, and dashboard after human approval.",
       "summary": "Updated review and validation evidence for published HEAD 052fc9d; E-1, E-2, INT-1, and ENV-1 are recorded resolved with limitations disclosed. PR creation remains pending authoritative target-branch check-policy confirmation and exact request confirmation."
+    },
+    {
+      "stage": "optional_draft_pr",
+      "attempt": 3,
+      "estimatedInputTokens": 2500,
+      "estimatedOutputTokens": 500,
+      "totalTokens": 3000,
+      "estimationMethod": "Consistent character-count estimate for publishing the review-evidence commit and rerunning exact-HEAD backend/frontend checks.",
+      "summary": "Published evidence commit d011d42 and reran mvn test (35 passed) and npm build successfully on that exact head. Local and remote branch refs match, worktree is clean, and no duplicate PR was found."
+    },
+    {
+      "stage": "optional_draft_pr",
+      "attempt": 4,
+      "estimatedInputTokens": 6500,
+      "estimatedOutputTokens": 1200,
+      "totalTokens": 7700,
+      "estimationMethod": "Consistent character-count estimate for reconciling owner check-policy confirmation into review, validation, and workflow evidence.",
+      "summary": "Owner confirmed c3-shipping-sharing has no additional required checks beyond mvn test and npm build. Updated release evidence locally; input estimate exceeded the optional-stage limit, so progression stopped before publishing or creating a PR."
     }
   ],
   "note": "Historical usage was not reliably collected. This is a warning, not a workflow block. Track every future stage from trackingBaseline; enforce the feature cap against trackedTotalSinceBaselineTokens without claiming lifetime usage is known."

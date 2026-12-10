@@ -39,6 +39,32 @@ feature specification—not against whatever behavior the code happens to provid
 7. If a requirement fails, report it and return the work to the Developer step for correction.
    The specification does not change because the code failed to meet it.
 
+## Retry Tracking
+
+**When completing re-verification after a Debug → Developer → Tester cycle:**
+
+After running tests and updating the validation report:
+1. Read the feature's pipeline file (for example, `feature2-pipeline.json`) field
+   `retry_tracking.debug_loop_retry_count`
+2. Increment `retry_tracking.debug_loop_retry_count` by 1 in the pipeline file
+3. Update the tester stage in the pipeline file:
+   - Set stage `status` to `completed`
+   - Record `completed_at` timestamp
+   - Increment stage `retries` field
+   - Update `token_usage` with actual usage
+   - Add notes about test results
+4. Update pipeline metadata:
+   - Set `metadata.current_stage_id` based on outcome
+   - If tests still fail and count < 3, next stage is `debug` (Debug Agent)
+   - If tests still fail and count >= 3, set `metadata.overall_status` to `blocked`, add
+     `RETRY-LIMIT-DEBUG` finding to `blocking_findings`, set `next_action` to require Human review
+   - If tests pass, next stage is `implementation_review` (Review Agent)
+5. Add event to `workflow_history` documenting test completion and next action
+6. Update `metadata.last_updated` timestamp
+
+**Note:** Only increment the counter when completing a re-verification cycle (after Debug →
+Developer). Do not increment for the initial verification run.
+
 ## Output
 
 Tests for the Definition of Done and a concise pass/fail report that identifies each checklist item
@@ -55,3 +81,4 @@ The Tester step does not modify application behavior to make tests pass.
 - Ambiguous requirements and test execution blockers are surfaced rather than guessed or hidden.
 - Results are handed back according to the Developer → Tester feedback loop in
   `pipeline/orchestration.md`.
+- **When part of a retry cycle, the debug loop retry count is incremented correctly.**

@@ -40,6 +40,41 @@ implement the fix.
    requested. If asked to implement, make only the approved minimal changes and validate them with
    the narrowest relevant existing tests.
 
+## Retry Enforcement
+
+**When invoked as part of the Debug → Developer → Tester loop:**
+
+**Before starting investigation:**
+1. Read the feature's pipeline file (for example, `feature2-pipeline.json`) field
+   `retry_tracking.debug_loop_retry_count`
+2. If count >= 3, STOP:
+   - Create or update a debug stage entry with `status` set to `blocked`
+   - Add finding to `blocking_findings` array:
+     ```json
+     {
+       "id": "RETRY-LIMIT-DEBUG",
+       "severity": "blocking",
+       "status": "open",
+       "description": "Debug loop completed 3 cycles without resolving test failures; human review required"
+     }
+     ```
+   - Set `metadata.overall_status` to `blocked`
+   - Set stage `next_action`: "Human: Debug loop completed 3 cycles without resolving test
+     failures. Review debug reports, decide whether to authorize additional cycles, pause for
+     investigation, or cancel feature."
+   - Do not proceed with investigation or hand off to Developer
+3. If count < 3, proceed with investigation
+
+**After Developer → Tester cycle completes:**
+- Tester agent increments `retry_tracking.debug_loop_retry_count` in the pipeline file after
+  completing validation
+- Add event to `workflow_history` documenting the debug cycle completion
+  re-verification
+- Debug Agent does not increment the counter itself; it's incremented after the full cycle
+
+**Note:** The initial Tester run that discovers a failure is not a retry cycle. The counter starts
+at 0 and increments only after each complete Debug → Developer → Tester cycle.
+
 ## Outputs
 
 Provide a concise debugging report containing:
@@ -63,6 +98,7 @@ results.
 - The proposed fix is minimal, scoped, and paired with suitable regression coverage.
 - Conclusions distinguish confirmed facts from assumptions and unverified hypotheses.
 - No unrequested code or unrelated files are changed.
+- **Retry limit is checked before starting investigation and enforced correctly.**
 
 ## Review Checklist
 
@@ -74,3 +110,4 @@ results.
 - [ ] The fix addresses the root cause with minimal scope.
 - [ ] Regression-test scenarios cover the defect and important boundaries.
 - [ ] Validation results and any limitations are stated accurately.
+- [ ] Retry count was checked before proceeding (when part of debug loop).

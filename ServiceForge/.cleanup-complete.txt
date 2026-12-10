@@ -1,0 +1,54 @@
+﻿# Final Repository Cleanup - December 10, 2026
+
+## Files Removed (Total: 8 files)
+
+### Session 1: Redundant Policy Files (3 files)
+1. pipeline/guardrails/token-budget.json.deprecated
+2. pipeline/guardrails/RETRY-ENFORCEMENT-SUMMARY.md
+3. pipeline/guardrails/RETRY-QUICK-REFERENCE.md
+
+### Session 2: Temporary Summary Files (5 files)
+4. TOKEN-BUDGET-SIMPLIFICATION-SUMMARY.md
+5. REPOSITORY-ENHANCEMENTS-SUMMARY.md
+6. REPOSITORY-CLEANUP-SUMMARY.md
+7. PR-REVIEW-STEP-SUMMARY.md
+8. pipeline/token-usage-feature2-historical.json
+
+## Current Repository Structure
+
+### Root Directory (9 essential files)
+- .gitignore
+- .mcp.json
+- AGENTS.md — Tool-agnostic workflow guide
+- CHANGE-LOG.md — Repository enhancement history
+- CLAUDE-MIGRATION-COMPLETE.md — Claude Code migration summary
+- CLAUDE.md — Claude Code specific guide
+- MULTI-TOOL-GUIDE.md — Multi-tool architecture
+- PLUGIN_INVENTORY.md — Plugin inventory
+- README.md — Project overview
+
+### Pipeline Directory (4 essential files)
+- feature-2-requirements.md — Feature 2 requirements
+- feature2-pipeline.json — Feature 2 workflow tracking
+- orchestration.md — SDLC workflow definition
+- PIPELINE-TRACKING-MIGRATION.md — Pipeline tracking guide
+
+### Guardrails Directory (5 essential files)
+- automated-shipping-workflow.md — Automated commit/push/PR/review
+- memory-classification-guide.md — Memory classification system
+- release-policy.json — Release policy configuration
+- retry-policy.md — Retry limits and enforcement
+- token-budget-simplified.md — Warning-based token budget
+
+## Benefits
+
+✅ Removed 8 redundant/temporary files
+✅ Kept only canonical, essential documentation
+✅ Clear single source of truth for each policy
+✅ Easier navigation and maintenance
+✅ No duplicate or conflicting information
+
+## Result
+
+Clean, minimal repository structure with only essential files.
+All policies and workflows documented in canonical locations.

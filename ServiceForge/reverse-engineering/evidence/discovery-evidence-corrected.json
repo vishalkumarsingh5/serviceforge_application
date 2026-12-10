@@ -1,0 +1,191 @@
+{
+  "phase": "scan",
+  "timestamp": "2026-12-10T21:34:24+05:30",
+  "repository": "vishalkumarsingh5/serviceforge_application",
+  "critic_corrected": true,
+  "source_inventory": {
+    "total_files": 37,
+    "total_loc": 1843,
+    "by_type": {
+      "java": {
+        "count": 20,
+        "loc": 1476
+      },
+      "typescript": {
+        "count": 10,
+        "loc": 367
+      },
+      "html": {
+        "count": 3,
+        "loc": 113
+      },
+      "css": {
+        "count": 3,
+        "loc": 93
+      },
+      "other": {
+        "count": 1,
+        "loc": 4
+      }
+    },
+    "structure": {
+      "backend/src/main/java/com/serviceforge": 20,
+      "frontend/src/app": 16,
+      "frontend/src/assets": 0,
+      "frontend/src/environments": 1
+    }
+  },
+  "technology_stack": {
+    "backend": {
+      "language": "Java 17",
+      "framework": "Spring Boot 3.2.5",
+      "build_tool": "Maven",
+      "dependencies": [
+        {
+          "name": "spring-boot-starter-web",
+          "version": "3.2.5"
+        },
+        {
+          "name": "spring-boot-starter-validation",
+          "version": "3.2.5"
+        },
+        {
+          "name": "spring-boot-starter-test",
+          "version": "3.2.5"
+        }
+      ]
+    },
+    "frontend": {
+      "language": "TypeScript 5.4.2",
+      "framework": "Angular 17.3.0",
+      "build_tool": "npm",
+      "dependencies": [
+        {
+          "name": "@angular/animations",
+          "version": "17.3.0"
+        },
+        {
+          "name": "@angular/common",
+          "version": "17.3.0"
+        },
+        {
+          "name": "@angular/compiler",
+          "version": "17.3.0"
+        },
+        {
+          "name": "@angular/core",
+          "version": "17.3.0"
+        },
+        {
+          "name": "@angular/forms",
+          "version": "17.3.0"
+        },
+        {
+          "name": "@angular/platform-browser",
+          "version": "17.3.0"
+        },
+        {
+          "name": "@angular/platform-browser-dynamic",
+          "version": "17.3.0"
+        },
+        {
+          "name": "@angular/router",
+          "version": "17.3.0"
+        },
+        {
+          "name": "rxjs",
+          "version": "7.8.0"
+        },
+        {
+          "name": "tslib",
+          "version": "2.3.0"
+        },
+        {
+          "name": "zone.js",
+          "version": "0.14.4"
+        }
+      ]
+    }
+  },
+  "rest_endpoints": [
+    {
+      "method": "POST",
+      "path": "/api/jobs",
+      "controller": "JobController",
+      "file": "backend/src/main/java/com/serviceforge/controller/JobController.java",
+      "line": 24
+    },
+    {
+      "method": "GET",
+      "path": "/api/parts",
+      "controller": "PartsReservationController",
+      "file": "backend/src/main/java/com/serviceforge/controller/PartsReservationController.java",
+      "line": 30
+    },
+    {
+      "method": "GET",
+      "path": "/api/parts/{id}",
+      "controller": "PartsReservationController",
+      "file": "backend/src/main/java/com/serviceforge/controller/PartsReservationController.java",
+      "line": 35
+    },
+    {
+      "method": "POST",
+      "path": "/api/jobs/{jobId}/reservations",
+      "controller": "PartsReservationController",
+      "file": "backend/src/main/java/com/serviceforge/controller/PartsReservationController.java",
+      "line": 42
+    },
+    {
+      "method": "GET",
+      "path": "/api/technicians",
+      "controller": "TechnicianController",
+      "file": "backend/src/main/java/com/serviceforge/controller/TechnicianController.java",
+      "line": 25
+    },
+    {
+      "method": "GET",
+      "path": "/api/technicians/{id}",
+      "controller": "TechnicianController",
+      "file": "backend/src/main/java/com/serviceforge/controller/TechnicianController.java",
+      "line": 30
+    },
+    {
+      "method": "GET",
+      "path": "/api/technicians/{id}/jobs",
+      "controller": "TechnicianController",
+      "file": "backend/src/main/java/com/serviceforge/controller/TechnicianController.java",
+      "line": 37
+    }
+  ],
+  "security_findings": [
+    {
+      "type": "missing_authentication",
+      "severity": "high",
+      "file": "backend/src/main/java/com/serviceforge/controller/JobController.java",
+      "line": 14,
+      "description": "REST controller has no authentication or authorization annotations. All endpoints are publicly accessible."
+    },
+    {
+      "type": "missing_authentication",
+      "severity": "high",
+      "file": "backend/src/main/java/com/serviceforge/controller/PartsReservationController.java",
+      "line": 20,
+      "description": "REST controller has no authentication or authorization annotations. All endpoints are publicly accessible."
+    },
+    {
+      "type": "missing_authentication",
+      "severity": "high",
+      "file": "backend/src/main/java/com/serviceforge/controller/TechnicianController.java",
+      "line": 15,
+      "description": "REST controller has no authentication or authorization annotations. All endpoints are publicly accessible."
+    },
+    {
+      "type": "optional_idempotency_key",
+      "severity": "medium",
+      "file": "backend/src/main/java/com/serviceforge/controller/PartsReservationController.java",
+      "line": 44,
+      "description": "Idempotency-Key header is optional (required=false) for POST endpoint that creates reservations. Should be required to prevent duplicate submissions."
+    }
+  ]
+}

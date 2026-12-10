@@ -1,0 +1,123 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Analysis Evidence Schema",
+  "description": "Schema for ANALYZE phase output",
+  "type": "object",
+  "required": ["phase", "timestamp", "repository", "entities", "business_rules", "integrations"],
+  "properties": {
+    "phase": {
+      "type": "string",
+      "enum": ["analyze"]
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "repository": {
+      "type": "string"
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "type", "file", "line", "fields"],
+        "properties": {
+          "name": {"type": "string"},
+          "type": {
+            "type": "string",
+            "enum": ["domain_model", "dto", "value_object"]
+          },
+          "file": {"type": "string"},
+          "line": {"type": "integer", "minimum": 1},
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "type"],
+              "properties": {
+                "name": {"type": "string"},
+                "type": {"type": "string"},
+                "primary_key": {"type": "boolean"},
+                "required": {"type": "boolean"}
+              }
+            }
+          },
+          "relationships": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["type", "target"],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": ["OneToMany", "ManyToOne", "OneToOne", "ManyToMany"]
+                },
+                "target": {"type": "string"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "business_rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "description", "type", "file", "line"],
+        "properties": {
+          "id": {"type": "string"},
+          "description": {"type": "string"},
+          "type": {
+            "type": "string",
+            "enum": ["validation", "constraint", "workflow", "calculation"]
+          },
+          "file": {"type": "string"},
+          "line": {"type": "integer", "minimum": 1},
+          "code_snippet": {"type": "string"},
+          "severity": {
+            "type": "string",
+            "enum": ["blocking", "warning", "info"]
+          }
+        }
+      }
+    },
+    "integrations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "endpoint", "method", "controller", "file", "line"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["rest_api", "external_api", "database", "message_queue"]
+          },
+          "endpoint": {"type": "string"},
+          "method": {"type": "string"},
+          "controller": {"type": "string"},
+          "service": {"type": "string"},
+          "data_access": {"type": "string"},
+          "request_dto": {"type": ["string", "null"]},
+          "response_dto": {"type": ["string", "null"]},
+          "file": {"type": "string"},
+          "line": {"type": "integer", "minimum": 1}
+        }
+      }
+    },
+    "dead_code": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "name", "file", "reason"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["class", "method", "field"]
+          },
+          "name": {"type": "string"},
+          "file": {"type": "string"},
+          "reason": {"type": "string"}
+        }
+      }
+    }
+  }
+}

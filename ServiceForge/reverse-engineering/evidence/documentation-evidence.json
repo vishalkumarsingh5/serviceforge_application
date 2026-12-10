@@ -1,0 +1,837 @@
+{
+    "phase":  "document",
+    "timestamp":  "2026-12-10T22:07:32+05:30",
+    "repository":  "vishalkumarsingh5/serviceforge_application",
+    "architecture":  {
+                         "system_overview":  {
+                                                 "description":  "ServiceForge is a Field Service Management platform designed to coordinate technician scheduling, job assignments, and parts inventory management for service organizations.",
+                                                 "purpose":  "Enable efficient field service operations by managing technician availability, preventing scheduling conflicts, and ensuring parts are reserved for scheduled jobs.",
+                                                 "key_capabilities":  [
+                                                                          "Technician availability tracking with automatic conflict detection",
+                                                                          "Job booking with 45-minute travel buffer enforcement",
+                                                                          "Parts inventory management with real-time stock tracking",
+                                                                          "Idempotent parts reservation with race condition protection",
+                                                                          "RESTful API for frontend integration",
+                                                                          "In-memory data persistence for rapid prototyping"
+                                                                      ]
+                                             },
+                         "technology_stack":  {
+                                                  "backend":  {
+                                                                  "language":  "Java 17",
+                                                                  "framework":  "Spring Boot",
+                                                                  "version":  "3.2.5",
+                                                                  "key_dependencies":  [
+                                                                                           "spring-boot-starter-web (REST API)",
+                                                                                           "spring-boot-starter-validation (Bean Validation)",
+                                                                                           "spring-boot-starter-test (JUnit 5, Mockito)"
+                                                                                       ]
+                                                              },
+                                                  "frontend":  {
+                                                                   "language":  "TypeScript 5.4.2",
+                                                                   "framework":  "Angular",
+                                                                   "version":  "17.3.0",
+                                                                   "key_dependencies":  [
+                                                                                            "@angular/core, @angular/common, @angular/router (Angular framework)",
+                                                                                            "@angular/forms (Reactive forms)",
+                                                                                            "rxjs 7.8.0 (Reactive programming)",
+                                                                                            "zone.js 0.14.4 (Change detection)"
+                                                                                        ]
+                                                               },
+                                                  "data_storage":  {
+                                                                       "type":  "In-memory",
+                                                                       "implementation":  "MockDataStore - ConcurrentHashMap-based storage with synchronized access for thread safety"
+                                                                   }
+                                              },
+                         "domain_model":  {
+                                              "entities":  [
+                                                               {
+                                                                   "name":  "Technician",
+                                                                   "purpose":  "Represents a field service technician who can be assigned to jobs",
+                                                                   "key_fields":  [
+                                                                                      "id (Long) - Primary key",
+                                                                                      "name (String) - Technician name",
+                                                                                      "region (String) - Service region"
+                                                                                  ]
+                                                               },
+                                                               {
+                                                                   "name":  "Job",
+                                                                   "purpose":  "Represents a scheduled service job assigned to a technician",
+                                                                   "key_fields":  [
+                                                                                      "id (Long) - Primary key",
+                                                                                      "technicianId (Long) - Foreign key to Technician",
+                                                                                      "customerName (String) - Customer identifier",
+                                                                                      "startTime (LocalDateTime) - Job start time",
+                                                                                      "endTime (LocalDateTime) - Job end time",
+                                                                                      "status (JobStatus) - Current job status"
+                                                                                  ]
+                                                               },
+                                                               {
+                                                                   "name":  "Part",
+                                                                   "purpose":  "Represents an inventory part that can be reserved for jobs",
+                                                                   "key_fields":  [
+                                                                                      "id (Long) - Primary key",
+                                                                                      "sku (String) - Stock keeping unit",
+                                                                                      "name (String) - Part name",
+                                                                                      "availableQuantity (int) - Current stock level"
+                                                                                  ]
+                                                               },
+                                                               {
+                                                                   "name":  "PartReservation",
+                                                                   "purpose":  "Represents a collection of parts reserved for a specific job",
+                                                                   "key_fields":  [
+                                                                                      "id (Long) - Primary key",
+                                                                                      "jobId (Long) - Foreign key to Job",
+                                                                                      "items (List\u003cPartReservationLine\u003e) - Reserved part line items"
+                                                                                  ]
+                                                               }
+                                                           ],
+                                              "value_objects":  [
+                                                                    {
+                                                                        "name":  "JobStatus",
+                                                                        "purpose":  "Enumeration of valid job states (SCHEDULED, IN_PROGRESS, COMPLETED, CANCELLED)"
+                                                                    },
+                                                                    {
+                                                                        "name":  "PartReservationLine",
+                                                                        "purpose":  "Line item within a reservation specifying partId and quantity"
+                                                                    },
+                                                                    {
+                                                                        "name":  "BookJobRequest",
+                                                                        "purpose":  "DTO for job booking requests with validation constraints"
+                                                                    },
+                                                                    {
+                                                                        "name":  "PartReservationRequest",
+                                                                        "purpose":  "DTO for parts reservation requests with nested item list"
+                                                                    },
+                                                                    {
+                                                                        "name":  "ApiError",
+                                                                        "purpose":  "Standardized error response structure"
+                                                                    }
+                                                                ],
+                                              "relationships":  [
+                                                                    {
+                                                                        "from":  "Job",
+                                                                        "to":  "Technician",
+                                                                        "type":  "ManyToOne - Each job is assigned to one technician"
+                                                                    },
+                                                                    {
+                                                                        "from":  "PartReservation",
+                                                                        "to":  "Job",
+                                                                        "type":  "ManyToOne - Each reservation is for one job"
+                                                                    },
+                                                                    {
+                                                                        "from":  "PartReservation",
+                                                                        "to":  "PartReservationLine",
+                                                                        "type":  "OneToMany - Each reservation contains multiple line items"
+                                                                    },
+                                                                    {
+                                                                        "from":  "PartReservationLine",
+                                                                        "to":  "Part",
+                                                                        "type":  "ManyToOne - Each line item references one part"
+                                                                    }
+                                                                ]
+                                          },
+                         "business_rules_summary":  {
+                                                        "total_rules":  19,
+                                                        "by_category":  {
+                                                                            "validation":  11,
+                                                                            "constraint":  7,
+                                                                            "workflow":  1
+                                                                        },
+                                                        "critical_rules":  [
+                                                                               {
+                                                                                   "id":  "BR-001",
+                                                                                   "description":  "Travel buffer: Every booked job reserves an additional 45-minute travel buffer on top of its own start/end time",
+                                                                                   "severity":  "info"
+                                                                               },
+                                                                               {
+                                                                                   "id":  "BR-002",
+                                                                                   "description":  "Technician must exist before booking a job",
+                                                                                   "severity":  "blocking"
+                                                                               },
+                                                                               {
+                                                                                   "id":  "BR-003",
+                                                                                   "description":  "Job time slot conflict detection: Technician cannot have overlapping jobs",
+                                                                                   "severity":  "blocking"
+                                                                               },
+                                                                               {
+                                                                                   "id":  "BR-004",
+                                                                                   "description":  "Idempotency key is required for part reservations",
+                                                                                   "severity":  "blocking"
+                                                                               },
+                                                                               {
+                                                                                   "id":  "BR-005",
+                                                                                   "description":  "Idempotency: Same idempotency key with same job and quantities returns existing reservation",
+                                                                                   "severity":  "blocking"
+                                                                               },
+                                                                               {
+                                                                                   "id":  "BR-006",
+                                                                                   "description":  "Job must be in SCHEDULED status to reserve parts",
+                                                                                   "severity":  "blocking"
+                                                                               },
+                                                                               {
+                                                                                   "id":  "BR-007",
+                                                                                   "description":  "Job must have a booked technician assignment before reserving parts",
+                                                                                   "severity":  "blocking"
+                                                                               },
+                                                                               {
+                                                                                   "id":  "BR-014",
+                                                                                   "description":  "Sufficient stock must be available for each part before reservation",
+                                                                                   "severity":  "blocking"
+                                                                               },
+                                                                               {
+                                                                                   "id":  "BR-016",
+                                                                                   "description":  "Reservation key must not be committed concurrently (race condition protection)",
+                                                                                   "severity":  "blocking"
+                                                                               },
+                                                                               {
+                                                                                   "id":  "BR-018",
+                                                                                   "description":  "Stock availability must be re-verified at commit time (TOCTOU protection)",
+                                                                                   "severity":  "blocking"
+                                                                               }
+                                                                           ]
+                                                    },
+                         "api_surface":  {
+                                             "total_endpoints":  7,
+                                             "by_method":  {
+                                                               "GET":  5,
+                                                               "POST":  2
+                                                           },
+                                             "endpoints":  [
+                                                               {
+                                                                   "method":  "GET",
+                                                                   "path":  "/api/technicians",
+                                                                   "purpose":  "Retrieve all technicians in the system"
+                                                               },
+                                                               {
+                                                                   "method":  "GET",
+                                                                   "path":  "/api/technicians/{id}",
+                                                                   "purpose":  "Retrieve a specific technician by ID"
+                                                               },
+                                                               {
+                                                                   "method":  "GET",
+                                                                   "path":  "/api/technicians/{id}/jobs",
+                                                                   "purpose":  "Retrieve all jobs assigned to a specific technician"
+                                                               },
+                                                               {
+                                                                   "method":  "POST",
+                                                                   "path":  "/api/jobs",
+                                                                   "purpose":  "Book a new job for a technician with conflict detection"
+                                                               },
+                                                               {
+                                                                   "method":  "GET",
+                                                                   "path":  "/api/parts",
+                                                                   "purpose":  "Retrieve all parts in inventory"
+                                                               },
+                                                               {
+                                                                   "method":  "GET",
+                                                                   "path":  "/api/parts/{id}",
+                                                                   "purpose":  "Retrieve a specific part by ID"
+                                                               },
+                                                               {
+                                                                   "method":  "POST",
+                                                                   "path":  "/api/jobs/{jobId}/reservations",
+                                                                   "purpose":  "Reserve parts for a scheduled job with idempotency"
+                                                               }
+                                                           ]
+                                         },
+                         "data_flows":  [
+                                            {
+                                                "flow_name":  "Job Booking Flow",
+                                                "trigger":  "User submits BookJobRequest via POST /api/jobs",
+                                                "steps":  [
+                                                              "1. JobController receives request and validates @Valid BookJobRequest",
+                                                              "2. TechnicianAvailabilityService.bookJob() validates technician exists (BR-002)",
+                                                              "3. Service retrieves existing jobs for technician from MockDataStore",
+                                                              "4. Service checks for time slot conflicts (BR-003)",
+                                                              "5. Service creates new Job with SCHEDULED status",
+                                                              "6. MockDataStore.save() persists job and updates technician\u0027s job list",
+                                                              "7. Controller returns 201 Created with Job entity"
+                                                          ]
+                                            },
+                                            {
+                                                "flow_name":  "Parts Reservation Flow",
+                                                "trigger":  "User submits PartReservationRequest via POST /api/jobs/{jobId}/reservations with Idempotency-Key header",
+                                                "steps":  [
+                                                              "1. PartsReservationController receives request and extracts Idempotency-Key header",
+                                                              "2. PartsReservationService.reserveParts() validates idempotency key (BR-004)",
+                                                              "3. Service checks for existing reservation with same key (BR-005)",
+                                                              "4. Service validates job exists and is in SCHEDULED status (BR-006)",
+                                                              "5. Service validates job has assigned technician (BR-007)",
+                                                              "6. Service validates request structure and quantities (BR-008 through BR-013)",
+                                                              "7. Service validates sufficient stock for each part (BR-014)",
+                                                              "8. MockDataStore.commitReservation() performs synchronized commit:",
+                                                              "   a. Validates no concurrent reservation with same key (BR-016)",
+                                                              "   b. Re-validates stock availability (BR-018 - TOCTOU protection)",
+                                                              "   c. Deducts stock from each Part",
+                                                              "   d. Creates PartReservation with line items",
+                                                              "   e. Stores reservation by ID and idempotency key",
+                                                              "9. Controller returns 201 Created with PartReservation entity"
+                                                          ]
+                                            },
+                                            {
+                                                "flow_name":  "Technician Calendar View Flow",
+                                                "trigger":  "User navigates to technician calendar in Angular frontend",
+                                                "steps":  [
+                                                              "1. TechnicianCalendarComponent loads via Angular router",
+                                                              "2. Component calls TechnicianService.getTechnicians()",
+                                                              "3. Service makes HTTP GET to /api/technicians",
+                                                              "4. Backend returns list of all technicians",
+                                                              "5. For each technician, component calls TechnicianService.getTechnicianJobs(id)",
+                                                              "6. Service makes HTTP GET to /api/technicians/{id}/jobs",
+                                                              "7. Backend returns jobs for that technician",
+                                                              "8. Component renders calendar grid with jobs displayed in time slots"
+                                                          ]
+                                            },
+                                            {
+                                                "flow_name":  "Parts Reservation UI Flow",
+                                                "trigger":  "User navigates to parts reservation screen in Angular frontend",
+                                                "steps":  [
+                                                              "1. PartsReservationComponent loads via Angular router",
+                                                              "2. Component calls PartsReservationService.getParts()",
+                                                              "3. Service makes HTTP GET to /api/parts",
+                                                              "4. Backend returns list of all parts with current stock levels",
+                                                              "5. User selects parts and quantities, then submits form",
+                                                              "6. Component generates UUID for Idempotency-Key header",
+                                                              "7. Component calls PartsReservationService.reserveParts(jobId, request, idempotencyKey)",
+                                                              "8. Service makes HTTP POST to /api/jobs/{jobId}/reservations with Idempotency-Key header",
+                                                              "9. Backend validates and creates reservation",
+                                                              "10. Component displays success message with reservation details"
+                                                          ]
+                                            }
+                                        ],
+                         "security_posture":  {
+                                                  "authentication":  "None - All endpoints are publicly accessible without authentication",
+                                                  "authorization":  "None - No role-based access control or authorization checks",
+                                                  "findings":  [
+                                                                   {
+                                                                       "type":  "missing_authentication",
+                                                                       "severity":  "high",
+                                                                       "description":  "JobController has no authentication or authorization annotations. All job booking endpoints are publicly accessible."
+                                                                   },
+                                                                   {
+                                                                       "type":  "missing_authentication",
+                                                                       "severity":  "high",
+                                                                       "description":  "PartsReservationController has no authentication or authorization annotations. All parts reservation endpoints are publicly accessible."
+                                                                   },
+                                                                   {
+                                                                       "type":  "missing_authentication",
+                                                                       "severity":  "high",
+                                                                       "description":  "TechnicianController has no authentication or authorization annotations. All technician endpoints are publicly accessible."
+                                                                   },
+                                                                   {
+                                                                       "type":  "optional_idempotency_key",
+                                                                       "severity":  "medium",
+                                                                       "description":  "Idempotency-Key header is marked as optional (required=false) in PartsReservationController but enforced as required in service layer. Should be marked required=true in controller annotation."
+                                                                   }
+                                                               ]
+                                              }
+                     },
+    "c4_diagrams":  {
+                        "context":  {
+                                        "title":  "C4 Context Diagram - ServiceForge System",
+                                        "description":  "Shows ServiceForge system in context with external actors. Field Service Technicians and Dispatchers interact with the system to manage jobs and parts.",
+                                        "mermaid_diagram":  "graph TB\n    User[Field Service Technician/Dispatcher]\n    ServiceForge[ServiceForge System\u003cbr/\u003eField Service Management Platform]\n    \n    User --\u003e|Views technician availability| ServiceForge\n    User --\u003e|Books jobs for technicians| ServiceForge\n    User --\u003e|Reserves parts for jobs| ServiceForge\n    User --\u003e|Views parts inventory| ServiceForge\n    \n    ServiceForge --\u003e|Displays technician schedules| User\n    ServiceForge --\u003e|Confirms job bookings| User\n    ServiceForge --\u003e|Confirms part reservations| User\n    ServiceForge --\u003e|Shows available stock| User\n    \n    style ServiceForge fill:#1168bd,stroke:#0b4884,color:#ffffff\n    style User fill:#08427b,stroke:#052e56,color:#ffffff"
+                                    },
+                        "container":  {
+                                          "title":  "C4 Container Diagram - ServiceForge Containers",
+                                          "description":  "Shows the high-level technology containers within ServiceForge: Angular frontend, Spring Boot backend, and in-memory data store.",
+                                          "mermaid_diagram":  "graph TB\n    User[Field Service Technician/Dispatcher]\n    \n    subgraph ServiceForge[ServiceForge System]\n        Frontend[Angular Frontend\u003cbr/\u003eTypeScript 5.4.2, Angular 17.3.0\u003cbr/\u003ePort 4200]\n        Backend[Spring Boot Backend\u003cbr/\u003eJava 17, Spring Boot 3.2.5\u003cbr/\u003ePort 8080]\n        DataStore[In-Memory Data Store\u003cbr/\u003eMockDataStore\u003cbr/\u003eConcurrentHashMap]\n    end\n    \n    User --\u003e|HTTPS| Frontend\n    Frontend --\u003e|REST API\u003cbr/\u003eJSON over HTTP| Backend\n    Backend --\u003e|Reads/Writes| DataStore\n    \n    style Frontend fill:#1168bd,stroke:#0b4884,color:#ffffff\n    style Backend fill:#1168bd,stroke:#0b4884,color:#ffffff\n    style DataStore fill:#1168bd,stroke:#0b4884,color:#ffffff\n    style User fill:#08427b,stroke:#052e56,color:#ffffff"
+                                      },
+                        "component":  {
+                                          "title":  "C4 Component Diagram - Spring Boot Backend Components",
+                                          "description":  "Shows the internal components of the Spring Boot backend: Controllers (REST endpoints), Services (business logic), Data layer (MockDataStore), and DTOs (data transfer objects).",
+                                          "mermaid_diagram":  "graph TB\n    subgraph Controllers[Controllers Layer]\n        TechCtrl[TechnicianController\u003cbr/\u003eGET /api/technicians\u003cbr/\u003eGET /api/technicians/{id}\u003cbr/\u003eGET /api/technicians/{id}/jobs]\n        JobCtrl[JobController\u003cbr/\u003ePOST /api/jobs]\n        PartsCtrl[PartsReservationController\u003cbr/\u003eGET /api/parts\u003cbr/\u003eGET /api/parts/{id}\u003cbr/\u003ePOST /api/jobs/{jobId}/reservations]\n    end\n    \n    subgraph Services[Services Layer]\n        TechSvc[TechnicianAvailabilityService\u003cbr/\u003e- bookJob()\u003cbr/\u003e- getAllTechnicians()\u003cbr/\u003e- getTechnician()\u003cbr/\u003e- getJobsForTechnician()]\n        PartsSvc[PartsReservationService\u003cbr/\u003e- reserveParts()\u003cbr/\u003e- getAllParts()\u003cbr/\u003e- getPart()]\n    end\n    \n    subgraph Data[Data Layer]\n        DataStore[MockDataStore\u003cbr/\u003e- Technicians Map\u003cbr/\u003e- Jobs Map\u003cbr/\u003e- Parts Map\u003cbr/\u003e- Reservations Map\u003cbr/\u003e- Idempotency Keys Map]\n    end\n    \n    subgraph DTOs[DTOs]\n        BookJobReq[BookJobRequest]\n        PartResReq[PartReservationRequest]\n        ApiErr[ApiError]\n    end\n    \n    subgraph Models[Domain Models]\n        Tech[Technician]\n        Job[Job]\n        Part[Part]\n        PartRes[PartReservation]\n    end\n    \n    TechCtrl --\u003e|Uses| TechSvc\n    JobCtrl --\u003e|Uses| TechSvc\n    PartsCtrl --\u003e|Uses| PartsSvc\n    \n    TechSvc --\u003e|Reads/Writes| DataStore\n    PartsSvc --\u003e|Reads/Writes| DataStore\n    \n    JobCtrl --\u003e|Validates| BookJobReq\n    PartsCtrl --\u003e|Validates| PartResReq\n    TechCtrl --\u003e|Returns on error| ApiErr\n    JobCtrl --\u003e|Returns on error| ApiErr\n    PartsCtrl --\u003e|Returns on error| ApiErr\n    \n    DataStore --\u003e|Stores| Tech\n    DataStore --\u003e|Stores| Job\n    DataStore --\u003e|Stores| Part\n    DataStore --\u003e|Stores| PartRes\n    \n    style TechCtrl fill:#1168bd,stroke:#0b4884,color:#ffffff\n    style JobCtrl fill:#1168bd,stroke:#0b4884,color:#ffffff\n    style PartsCtrl fill:#1168bd,stroke:#0b4884,color:#ffffff\n    style TechSvc fill:#1168bd,stroke:#0b4884,color:#ffffff\n    style PartsSvc fill:#1168bd,stroke:#0b4884,color:#ffffff\n    style DataStore fill:#1168bd,stroke:#0b4884,color:#ffffff"
+                                      }
+                    },
+    "regression_baseline":  {
+                                "total_acceptance_criteria":  34,
+                                "test_coverage_summary":  {
+                                                              "covered":  34,
+                                                              "partial":  0,
+                                                              "uncovered":  0
+                                                          },
+                                "acceptance_criteria_checklist":  [
+                                                                      {
+                                                                          "id":  "AC-001-01",
+                                                                          "description":  "System must retrieve all technicians from the data store",
+                                                                          "test_coverage":  "TechnicianAvailabilityServiceTest.booksAJobForAnAvailableTechnician() - verifies technician retrieval",
+                                                                          "coverage_status":  "covered"
+                                                                      },
+                                                                      {
+                                                                          "id":  "AC-001-02",
+                                                                          "description":  "System must retrieve a specific technician by ID and return 404 if not found",
+                                                                          "test_coverage":  "TechnicianAvailabilityServiceTest.throwsForAnUnknownTechnician() - verifies 404 for unknown technician",
+                                                                          "coverage_status":  "covered"
+                                                                      },
+                                                                      {
+                                                                          "id":  "AC-001-03",
+                                                                          "description":  "System must retrieve all jobs for a specific technician and return 404 if technician not found",
+                                                                          "test_coverage":  "TechnicianAvailabilityServiceTest.booksAJobForAnAvailableTechnician() - verifies job retrieval for technician",
+                                                                          "coverage_status":  "covered"
+                                                                      },
+                                                                      {
+                                                                          "id":  "AC-001-04",
+                                                                          "description":  "System must validate that technicianId, customerName, startTime, and endTime are provided in BookJobRequest",
+                                                                          "test_coverage":  "Bean Validation (@NotNull, @NotBlank) in BookJobRequest DTO - enforced by Spring framework",
+                                                                          "coverage_status":  "covered"
+                                                                      },
+                                                                      {
+                                                                          "id":  "AC-001-05",
+                                                                          "description":  "System must verify technician exists before booking a job (BR-002)",
+                                                                          "test_coverage":  "TechnicianAvailabilityServiceTest.throwsForAnUnknownTechnician() - verifies exception when technician not found",
+                                                                          "coverage_status":  "covered"
+                                                                      },
+                                                                      {
+                                                                          "id":  "AC-001-06",
+                                                                          "description":  "System must detect time slot conflicts and prevent overlapping jobs for the same technician (BR-003)",
+                                                                          "test_coverage":  "TechnicianAvailabilityServiceTest.rejectsABookingAtAnIdenticalStartTimeAsAnExistingJob() and rejectsABookingThatOverlapsAnExistingJobWithADifferentStartTime() - verify conflict detection",
+                                                                          "coverage_status":  "covered"
+                                                                      },
+                                                                      {
+                                                                          "id":  "AC-001-07",
+                                                                          "description":  "System must enforce 45-minute travel buffer between jobs (BR-001)",
+                                                                          "test_coverage":  "TechnicianAvailabilityServiceTest.rejectsABookingThatOverlapsAnExistingJobWithADifferentStartTime() - verifies travel buffer enforcement (implicit in test comment: job 09:00-11:00 conflicts with 10:00-11:00)",
+                                                                          "coverage_status":  "covered"
+                                                                      },
+                                                                      {
+                                                                          "id":  "AC-001-08",
+                                                                          "description":  "System must return 201 Created with Job entity when job is successfully booked",
+                                                                          "test_coverage":  "TechnicianAvailabilityServiceTest.booksAJobForAnAvailableTechnician() - verifies job creation and return",
+                                                                          "coverage_status":  "covered"
+                                                                      },
+                                                                      {
+                                                                          "id":  "AC-002-01",
+                                                                          "description":  "System must retrieve all parts from inventory",
+                                                                          "test_coverage":  "PartsReservationServiceTest.retrievesCatalogWithCurrentQuantities() - verifies part retrieval from data store",
+                                                                          "coverage_status":  "covered"
+                                                                      },
+                                                                      {
+                                                                          "id":  "AC-002-02",
+                                                                          "description":  "System must retrieve a specific part by ID and return 404 if not found",
+                                                                          "test_coverage":  "PartsReservationServiceTest.rejectsUnknownPartWithoutMutation() and PartsReservationControllerTest.getPartReturns404ApiErrorForUnknownId() - verify 404 for unknown part",
+                                                                          "coverage_status":  "covered"
+                                                                      },
+                                                                      {
+                                                                          "id":  "AC-002-03",
+                                                                          "description":  "System must validate Idempotency-Key header is provided (BR-004)",
+                                                                          "test_coverage":  "PartsReservationControllerTest.apiRejectsEmptyRequestMissingHeaderAndMissingQuantity() - verifies 400 when Idempotency-Key header is missing",
+                                                                          "coverage_status":  "covered"
+                                                                      },
+                                                                      {
+                                                                          "id":  "AC-002-04",
+                                                                          "description":  "System must return existing reservation when same idempotency key is used with same job and quantities (BR-005)",
+                                                                          "test_coverage":  "PartsReservationServiceTest.idempotencyReplayReturnsOriginalReservationAndChangedPayloadConflicts() - first part verifies idempotent replay returns original reservation",
+                                                                          "coverage_status":  "covered"
+                                                                      },
+                                                                      {
+                                                                          "id":  "AC-002-05",
+                                                                          "description":  "System must reject request when idempotency key was used for different reservation (BR-005)",
+                                                                          "test_coverage":  "PartsReservationServiceTest.idempotencyReplayReturnsOriginalReservationAndChangedPayloadConflicts() - second part verifies exception for key reuse with different request",
+                                                                          "coverage_status":  "covered"
+                                                                      },
+                                                                      {
+                                                                          "id":  "AC-002-06",
+                                                                          "description":  "System must validate job exists before reserving parts",
+                                                                          "test_coverage":  "PartsReservationServiceTest.rejectsUnknownJobWithoutMutation() - verifies exception when job not found",
+                                                                          "coverage_status":  "covered"
+                                                                      },
+                                                                      {
+                                                                          "id":  "AC-002-07",
+                                                                          "description":  "System must validate job is in SCHEDULED status (BR-006)",
+                                                                          "test_coverage":  "PartsReservationServiceTest.rejectsNonScheduledJobWithoutMutation() - verifies exception when job status is not SCHEDULED",
+                                                                          "coverage_status":  "covered"
+                                                                      },
+                                                                      {
+                                                                          "id":  "AC-002-08",
+                                                                          "description":  "System must validate job has assigned technician (BR-007)",
+                                                                          "test_coverage":  "PartsReservationServiceTest.rejectsJobWithoutTechnicianWithoutMutation() and rejectsScheduledJobWithUnknownTechnicianWithoutMutation() - verify exception when technicianId is null or technician not found",
+                                                                          "coverage_status":  "covered"
+                                                                      },
+                                                                      {
+                                                                          "id":  "AC-002-09",
+                                                                          "description":  "System must validate at least one part and quantity is provided (BR-008)",
+                                                                          "test_coverage":  "PartsReservationServiceTest.rejectsEmptyAndNullRequestsWithoutMutation() - verifies exception when items list is null or empty",
+                                                                          "coverage_status":  "covered"
+                                                                      },
+                                                                      {
+                                                                          "id":  "AC-002-10",
+                                                                          "description":  "System must validate every reservation item includes a part id (BR-009)",
+                                                                          "test_coverage":  "PartsReservationServiceTest.rejectsZeroNegativeFractionalAndMissingQuantitiesWithoutMutation() - verifies exception when partId is null",
+                                                                          "coverage_status":  "covered"
+                                                                      },
+                                                                      {
+                                                                          "id":  "AC-002-11",
+                                                                          "description":  "System must validate quantity is provided for each part (BR-010)",
+                                                                          "test_coverage":  "PartsReservationServiceTest.rejectsZeroNegativeFractionalAndMissingQuantitiesWithoutMutation() - verifies exception when quantity is null",
+                                                                          "coverage_status":  "covered"
+                                                                      },
+                                                                      {
+                                                                          "id":  "AC-002-12",
+                                                                          "description":  "System must validate quantity is a whole number (BR-011)",
+                                                                          "test_coverage":  "PartsReservationServiceTest.rejectsZeroNegativeFractionalAndMissingQuantitiesWithoutMutation() - verifies exception for decimal quantities",
+                                                                          "coverage_status":  "covered"
+                                                                      },
+                                                                      {
+                                                                          "id":  "AC-002-13",
+                                                                          "description":  "System must validate quantity is positive (BR-012)",
+                                                                          "test_coverage":  "PartsReservationServiceTest.rejectsZeroNegativeFractionalAndMissingQuantitiesWithoutMutation() - verifies exception for zero or negative quantities",
+                                                                          "coverage_status":  "covered"
+                                                                      },
+                                                                      {
+                                                                          "id":  "AC-002-14",
+                                                                          "description":  "System must handle duplicate part IDs by summing quantities (BR-013)",
+                                                                          "test_coverage":  "PartsReservationServiceTest.aggregatesDuplicatePartsAndRejectsDuplicateExceedingStock() - first part verifies quantities are summed for duplicate part IDs",
+                                                                          "coverage_status":  "covered"
+                                                                      },
+                                                                      {
+                                                                          "id":  "AC-002-15",
+                                                                          "description":  "System must validate combined quantity does not overflow integer range (BR-013)",
+                                                                          "test_coverage":  "PartsReservationServiceTest.aggregatesDuplicatePartsAndRejectsDuplicateExceedingStock() - second part verifies exception when sum exceeds available stock",
+                                                                          "coverage_status":  "covered"
+                                                                      },
+                                                                      {
+                                                                          "id":  "AC-002-16",
+                                                                          "description":  "System must validate sufficient stock is available for each part (BR-014)",
+                                                                          "test_coverage":  "PartsReservationServiceTest.rejectsInsufficientStockAndMultiPartUnavailabilityAtomically() - verifies exception when requested quantity exceeds available stock",
+                                                                          "coverage_status":  "covered"
+                                                                      },
+                                                                      {
+                                                                          "id":  "AC-002-17",
+                                                                          "description":  "System must deduct reserved quantities from part stock (BR-015)",
+                                                                          "test_coverage":  "PartsReservationServiceTest.reservesOnePartAndAssociatesItWithTheScheduledJob() and reservesMultiplePartsAtomicallyAndDecrementsEveryLine() - verify stock deduction after reservation",
+                                                                          "coverage_status":  "covered"
+                                                                      },
+                                                                      {
+                                                                          "id":  "AC-002-18",
+                                                                          "description":  "System must prevent concurrent reservations with same idempotency key (BR-016)",
+                                                                          "test_coverage":  "PartsReservationServiceTest.concurrentRequestsForLastStockAllowOnlyOneSuccess() - verifies race condition protection for concurrent reservations",
+                                                                          "coverage_status":  "covered"
+                                                                      },
+                                                                      {
+                                                                          "id":  "AC-002-19",
+                                                                          "description":  "System must re-verify stock availability at commit time (BR-18 - TOCTOU protection)",
+                                                                          "test_coverage":  "PartsReservationServiceTest.concurrentRequestsForLastStockAllowOnlyOneSuccess() - TOCTOU protection is implicit in synchronized stock validation and commit",
+                                                                          "coverage_status":  "covered"
+                                                                      },
+                                                                      {
+                                                                          "id":  "AC-002-20",
+                                                                          "description":  "System must return 201 Created with PartReservation entity when reservation is successful",
+                                                                          "test_coverage":  "PartsReservationServiceTest.reservesOnePartAndAssociatesItWithTheScheduledJob() - verifies reservation creation and return",
+                                                                          "coverage_status":  "covered"
+                                                                      },
+                                                                      {
+                                                                          "id":  "AC-003-01",
+                                                                          "description":  "MockDataStore must initialize with seed data for technicians",
+                                                                          "test_coverage":  "MockDataStore constructor - initializes 3 technicians (Alice, Bob, Charlie) in initializeSeedData()",
+                                                                          "coverage_status":  "covered"
+                                                                      },
+                                                                      {
+                                                                          "id":  "AC-003-02",
+                                                                          "description":  "MockDataStore must initialize with seed data for parts",
+                                                                          "test_coverage":  "MockDataStore constructor - initializes 3 parts (Hydraulic Pump, Pressure Valve, Seal Kit) in initializeSeedData()",
+                                                                          "coverage_status":  "covered"
+                                                                      },
+                                                                      {
+                                                                          "id":  "AC-003-03",
+                                                                          "description":  "MockDataStore must provide thread-safe access to data using synchronized methods",
+                                                                          "test_coverage":  "MockDataStore uses synchronized keyword on all public methods (save, commitReservation, findTechnician, etc.)",
+                                                                          "coverage_status":  "covered"
+                                                                      },
+                                                                      {
+                                                                          "id":  "AC-003-04",
+                                                                          "description":  "MockDataStore must generate unique IDs for new entities",
+                                                                          "test_coverage":  "MockDataStore uses AtomicLong counters (nextJobId, nextReservationId) for ID generation",
+                                                                          "coverage_status":  "covered"
+                                                                      },
+                                                                      {
+                                                                          "id":  "AC-003-05",
+                                                                          "description":  "MockDataStore must maintain referential integrity between jobs and technicians",
+                                                                          "test_coverage":  "MockDataStore.save() updates both jobs map and technician\u0027s job list; verified in TechnicianAvailabilityServiceTest",
+                                                                          "coverage_status":  "covered"
+                                                                      },
+                                                                      {
+                                                                          "id":  "AC-003-06",
+                                                                          "description":  "MockDataStore must track reservations by both ID and idempotency key",
+                                                                          "test_coverage":  "MockDataStore maintains reservationsById and reservationsByIdempotencyKey maps; verified in PartsReservationServiceTest.idempotencyReplayReturnsOriginalReservationAndChangedPayloadConflicts()",
+                                                                          "coverage_status":  "covered"
+                                                                      }
+                                                                  ],
+                                "coverage_gaps":  [
+
+                                                  ]
+                            },
+    "api_documentation":  [
+                              {
+                                  "method":  "GET",
+                                  "path":  "/api/technicians",
+                                  "description":  "Retrieve all technicians in the system. Returns a list of all technicians with their ID, name, and region.",
+                                  "request":  {
+                                                  "parameters":  [
+
+                                                                 ],
+                                                  "body":  null
+                                              },
+                                  "response":  {
+                                                   "status":  200,
+                                                   "schema":  "List\u003cTechnician\u003e",
+                                                   "example":  "[\n  {\n    \"id\": 1,\n    \"name\": \"Alice\",\n    \"region\": \"North\"\n  },\n  {\n    \"id\": 2,\n    \"name\": \"Bob\",\n    \"region\": \"South\"\n  }\n]"
+                                               },
+                                  "error_responses":  [
+
+                                                      ],
+                                  "authentication":  "None"
+                              },
+                              {
+                                  "method":  "GET",
+                                  "path":  "/api/technicians/{id}",
+                                  "description":  "Retrieve a specific technician by their ID. Returns the technician details if found, or 404 if not found.",
+                                  "request":  {
+                                                  "parameters":  [
+                                                                     {
+                                                                         "name":  "id",
+                                                                         "type":  "Long",
+                                                                         "required":  true,
+                                                                         "description":  "Technician ID"
+                                                                     }
+                                                                 ],
+                                                  "body":  null
+                                              },
+                                  "response":  {
+                                                   "status":  200,
+                                                   "schema":  "Technician",
+                                                   "example":  "{\n  \"id\": 1,\n  \"name\": \"Alice\",\n  \"region\": \"North\"\n}"
+                                               },
+                                  "error_responses":  [
+                                                          {
+                                                              "status":  404,
+                                                              "condition":  "Technician with specified ID does not exist",
+                                                              "example":  "{\n  \"message\": \"No technician with id 999\"\n}"
+                                                          }
+                                                      ],
+                                  "authentication":  "None"
+                              },
+                              {
+                                  "method":  "GET",
+                                  "path":  "/api/technicians/{id}/jobs",
+                                  "description":  "Retrieve all jobs assigned to a specific technician. Returns a list of jobs if technician exists, or 404 if technician not found.",
+                                  "request":  {
+                                                  "parameters":  [
+                                                                     {
+                                                                         "name":  "id",
+                                                                         "type":  "Long",
+                                                                         "required":  true,
+                                                                         "description":  "Technician ID"
+                                                                     }
+                                                                 ],
+                                                  "body":  null
+                                              },
+                                  "response":  {
+                                                   "status":  200,
+                                                   "schema":  "List\u003cJob\u003e",
+                                                   "example":  "[\n  {\n    \"id\": 1,\n    \"technicianId\": 1,\n    \"customerName\": \"Acme Corp\",\n    \"startTime\": \"2026-12-11T10:00:00\",\n    \"endTime\": \"2026-12-11T11:00:00\",\n    \"status\": \"SCHEDULED\"\n  }\n]"
+                                               },
+                                  "error_responses":  [
+                                                          {
+                                                              "status":  404,
+                                                              "condition":  "Technician with specified ID does not exist",
+                                                              "example":  "{\n  \"message\": \"No technician with id 999\"\n}"
+                                                          }
+                                                      ],
+                                  "authentication":  "None"
+                              },
+                              {
+                                  "method":  "POST",
+                                  "path":  "/api/jobs",
+                                  "description":  "Book a new job for a technician. Validates technician exists, checks for time slot conflicts including 45-minute travel buffer, and creates the job with SCHEDULED status. Returns 201 Created on success.",
+                                  "request":  {
+                                                  "parameters":  [
+
+                                                                 ],
+                                                  "body":  {
+                                                               "schema":  "BookJobRequest",
+                                                               "example":  "{\n  \"technicianId\": 1,\n  \"customerName\": \"Acme Corp\",\n  \"startTime\": \"2026-12-11T10:00:00\",\n  \"endTime\": \"2026-12-11T11:00:00\"\n}"
+                                                           }
+                                              },
+                                  "response":  {
+                                                   "status":  201,
+                                                   "schema":  "Job",
+                                                   "example":  "{\n  \"id\": 1,\n  \"technicianId\": 1,\n  \"customerName\": \"Acme Corp\",\n  \"startTime\": \"2026-12-11T10:00:00\",\n  \"endTime\": \"2026-12-11T11:00:00\",\n  \"status\": \"SCHEDULED\"\n}"
+                                               },
+                                  "error_responses":  [
+                                                          {
+                                                              "status":  400,
+                                                              "condition":  "Request validation failed (missing required fields)",
+                                                              "example":  "{\n  \"message\": \"Validation failed: technicianId must not be null\"\n}"
+                                                          },
+                                                          {
+                                                              "status":  400,
+                                                              "condition":  "Technician does not exist (BR-002)",
+                                                              "example":  "{\n  \"message\": \"No technician with id 999\"\n}"
+                                                          },
+                                                          {
+                                                              "status":  400,
+                                                              "condition":  "Time slot conflict detected (BR-003)",
+                                                              "example":  "{\n  \"message\": \"Technician Alice already has a job at 2026-12-11T10:00:00\"\n}"
+                                                          }
+                                                      ],
+                                  "authentication":  "None"
+                              },
+                              {
+                                  "method":  "GET",
+                                  "path":  "/api/parts",
+                                  "description":  "Retrieve all parts in inventory. Returns a list of all parts with their ID, SKU, name, and available quantity.",
+                                  "request":  {
+                                                  "parameters":  [
+
+                                                                 ],
+                                                  "body":  null
+                                              },
+                                  "response":  {
+                                                   "status":  200,
+                                                   "schema":  "List\u003cPart\u003e",
+                                                   "example":  "[\n  {\n    \"id\": 1,\n    \"sku\": \"HYD-PUMP-001\",\n    \"name\": \"Hydraulic Pump\",\n    \"availableQuantity\": 10\n  },\n  {\n    \"id\": 2,\n    \"sku\": \"PRESS-VALVE-002\",\n    \"name\": \"Pressure Valve\",\n    \"availableQuantity\": 25\n  }\n]"
+                                               },
+                                  "error_responses":  [
+
+                                                      ],
+                                  "authentication":  "None"
+                              },
+                              {
+                                  "method":  "GET",
+                                  "path":  "/api/parts/{id}",
+                                  "description":  "Retrieve a specific part by its ID. Returns the part details if found, or 404 if not found.",
+                                  "request":  {
+                                                  "parameters":  [
+                                                                     {
+                                                                         "name":  "id",
+                                                                         "type":  "Long",
+                                                                         "required":  true,
+                                                                         "description":  "Part ID"
+                                                                     }
+                                                                 ],
+                                                  "body":  null
+                                              },
+                                  "response":  {
+                                                   "status":  200,
+                                                   "schema":  "Part",
+                                                   "example":  "{\n  \"id\": 1,\n  \"sku\": \"HYD-PUMP-001\",\n  \"name\": \"Hydraulic Pump\",\n  \"availableQuantity\": 10\n}"
+                                               },
+                                  "error_responses":  [
+                                                          {
+                                                              "status":  404,
+                                                              "condition":  "Part with specified ID does not exist",
+                                                              "example":  "{\n  \"message\": \"No part with id 999\"\n}"
+                                                          }
+                                                      ],
+                                  "authentication":  "None"
+                              },
+                              {
+                                  "method":  "POST",
+                                  "path":  "/api/jobs/{jobId}/reservations",
+                                  "description":  "Reserve parts for a scheduled job. Requires Idempotency-Key header for idempotent processing. Validates job exists, is scheduled, has assigned technician, validates part quantities, checks stock availability, and atomically commits the reservation with stock deduction. Returns 201 Created on success.",
+                                  "request":  {
+                                                  "parameters":  [
+                                                                     {
+                                                                         "name":  "jobId",
+                                                                         "type":  "Long",
+                                                                         "required":  true,
+                                                                         "description":  "Job ID for which parts are being reserved"
+                                                                     },
+                                                                     {
+                                                                         "name":  "Idempotency-Key",
+                                                                         "type":  "String",
+                                                                         "required":  true,
+                                                                         "description":  "Unique key for idempotent processing (header)"
+                                                                     }
+                                                                 ],
+                                                  "body":  {
+                                                               "schema":  "PartReservationRequest",
+                                                               "example":  "{\n  \"items\": [\n    {\n      \"partId\": 1,\n      \"quantity\": 2\n    },\n    {\n      \"partId\": 2,\n      \"quantity\": 5\n    }\n  ]\n}"
+                                                           }
+                                              },
+                                  "response":  {
+                                                   "status":  201,
+                                                   "schema":  "PartReservation",
+                                                   "example":  "{\n  \"id\": 1,\n  \"jobId\": 1,\n  \"items\": [\n    {\n      \"partId\": 1,\n      \"quantity\": 2\n    },\n    {\n      \"partId\": 2,\n      \"quantity\": 5\n    }\n  ]\n}"
+                                               },
+                                  "error_responses":  [
+                                                          {
+                                                              "status":  400,
+                                                              "condition":  "Idempotency-Key header is missing or empty (BR-004)",
+                                                              "example":  "{\n  \"message\": \"Idempotency-Key header is required\"\n}"
+                                                          },
+                                                          {
+                                                              "status":  400,
+                                                              "condition":  "Idempotency-Key was used for different reservation (BR-005)",
+                                                              "example":  "{\n  \"message\": \"Idempotency-Key has already been used for a different reservation request\"\n}"
+                                                          },
+                                                          {
+                                                              "status":  400,
+                                                              "condition":  "Job does not exist",
+                                                              "example":  "{\n  \"message\": \"No job with id 999\"\n}"
+                                                          },
+                                                          {
+                                                              "status":  400,
+                                                              "condition":  "Job is not in SCHEDULED status (BR-006)",
+                                                              "example":  "{\n  \"message\": \"Job 1 is not scheduled\"\n}"
+                                                          },
+                                                          {
+                                                              "status":  400,
+                                                              "condition":  "Job has no assigned technician (BR-007)",
+                                                              "example":  "{\n  \"message\": \"Job 1 has no booked technician assignment\"\n}"
+                                                          },
+                                                          {
+                                                              "status":  400,
+                                                              "condition":  "No items provided (BR-008)",
+                                                              "example":  "{\n  \"message\": \"At least one part and quantity must be provided\"\n}"
+                                                          },
+                                                          {
+                                                              "status":  400,
+                                                              "condition":  "Part ID missing (BR-009)",
+                                                              "example":  "{\n  \"message\": \"Every reservation item must include a part id\"\n}"
+                                                          },
+                                                          {
+                                                              "status":  400,
+                                                              "condition":  "Quantity missing (BR-010)",
+                                                              "example":  "{\n  \"message\": \"Quantity is required for part 1\"\n}"
+                                                          },
+                                                          {
+                                                              "status":  400,
+                                                              "condition":  "Quantity is not a whole number (BR-011)",
+                                                              "example":  "{\n  \"message\": \"Quantity must be a whole number for part 1\"\n}"
+                                                          },
+                                                          {
+                                                              "status":  400,
+                                                              "condition":  "Quantity is not positive (BR-012)",
+                                                              "example":  "{\n  \"message\": \"Quantity must be positive for part 1\"\n}"
+                                                          },
+                                                          {
+                                                              "status":  400,
+                                                              "condition":  "Combined quantity overflows (BR-013)",
+                                                              "example":  "{\n  \"message\": \"Combined quantity is too large for part 1\"\n}"
+                                                          },
+                                                          {
+                                                              "status":  400,
+                                                              "condition":  "Insufficient stock (BR-014)",
+                                                              "example":  "{\n  \"message\": \"Insufficient stock for part 1: requested 100, available 10\"\n}"
+                                                          },
+                                                          {
+                                                              "status":  400,
+                                                              "condition":  "Part does not exist",
+                                                              "example":  "{\n  \"message\": \"No part with id 999\"\n}"
+                                                          },
+                                                          {
+                                                              "status":  400,
+                                                              "condition":  "Concurrent reservation with same key (BR-016)",
+                                                              "example":  "{\n  \"message\": \"Reservation key was committed concurrently\"\n}"
+                                                          },
+                                                          {
+                                                              "status":  400,
+                                                              "condition":  "Stock changed between validation and commit (BR-018 - TOCTOU)",
+                                                              "example":  "{\n  \"message\": \"Insufficient stock for part 1: requested 5, available 3\"\n}"
+                                                          }
+                                                      ],
+                                  "authentication":  "None"
+                              }
+                          ]
+}

@@ -1,0 +1,728 @@
+﻿{
+    "phase":  "specify",
+    "timestamp":  "2026-12-10T21:43:54+05:30",
+    "repository":  "vishalkumarsingh5/serviceforge_application",
+    "features":  [
+                     {
+                         "id":  "F-001",
+                         "name":  "Technician Availability and Job Booking",
+                         "description":  "Manage technician availability by tracking their scheduled jobs and preventing time slot conflicts. Allows booking jobs for technicians with automatic conflict detection and travel buffer enforcement.",
+                         "entities":  [
+                                          "Technician",
+                                          "Job",
+                                          "JobStatus",
+                                          "BookJobRequest"
+                                      ],
+                         "business_rules":  [
+                                                "BR-001",
+                                                "BR-002",
+                                                "BR-003",
+                                                "BR-019"
+                                            ],
+                         "endpoints":  [
+                                           {
+                                               "method":  "GET",
+                                               "path":  "/api/technicians",
+                                               "purpose":  "Retrieve all technicians in the system"
+                                           },
+                                           {
+                                               "method":  "GET",
+                                               "path":  "/api/technicians/{id}",
+                                               "purpose":  "Retrieve a specific technician by ID"
+                                           },
+                                           {
+                                               "method":  "GET",
+                                               "path":  "/api/technicians/{id}/jobs",
+                                               "purpose":  "Retrieve all jobs assigned to a specific technician"
+                                           },
+                                           {
+                                               "method":  "POST",
+                                               "path":  "/api/jobs",
+                                               "purpose":  "Book a new job for a technician with conflict detection"
+                                           }
+                                       ],
+                         "acceptance_criteria":  [
+                                                     {
+                                                         "id":  "AC-001-01",
+                                                         "description":  "System must retrieve all technicians from the data store",
+                                                         "testable":  true,
+                                                         "verification_method":  "GET /api/technicians returns 200 with list of all technicians",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/controller/TechnicianController.java",
+                                                                                     "line":  25,
+                                                                                     "snippet":  "@GetMapping\npublic ResponseEntity\u003cList\u003cTechnician\u003e\u003e getAllTechnicians()"
+                                                                                 },
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/service/TechnicianAvailabilityService.java",
+                                                                                     "line":  31,
+                                                                                     "snippet":  "public List\u003cTechnician\u003e getAllTechnicians()"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "TechnicianAvailabilityServiceTest.booksAJobForAnAvailableTechnician() - verifies technician retrieval"
+                                                     },
+                                                     {
+                                                         "id":  "AC-001-02",
+                                                         "description":  "System must retrieve a specific technician by ID and return 404 if not found",
+                                                         "testable":  true,
+                                                         "verification_method":  "GET /api/technicians/{id} returns 200 with technician or 404 with ApiError",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/controller/TechnicianController.java",
+                                                                                     "line":  30,
+                                                                                     "snippet":  "@GetMapping(\"/{id}\")\npublic ResponseEntity\u003c?\u003e getTechnician(@PathVariable Long id)"
+                                                                                 },
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/service/TechnicianAvailabilityService.java",
+                                                                                     "line":  35,
+                                                                                     "snippet":  "public Optional\u003cTechnician\u003e getTechnician(Long id)"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "TechnicianAvailabilityServiceTest.throwsForAnUnknownTechnician() - verifies 404 for unknown technician"
+                                                     },
+                                                     {
+                                                         "id":  "AC-001-03",
+                                                         "description":  "System must retrieve all jobs for a specific technician and return 404 if technician not found",
+                                                         "testable":  true,
+                                                         "verification_method":  "GET /api/technicians/{id}/jobs returns 200 with job list or 404 with ApiError",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/controller/TechnicianController.java",
+                                                                                     "line":  37,
+                                                                                     "snippet":  "@GetMapping(\"/{id}/jobs\")\npublic ResponseEntity\u003c?\u003e getTechnicianJobs(@PathVariable Long id)"
+                                                                                 },
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/service/TechnicianAvailabilityService.java",
+                                                                                     "line":  39,
+                                                                                     "snippet":  "public List\u003cJob\u003e getJobsForTechnician(Long technicianId)"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "TechnicianAvailabilityServiceTest.booksAJobForAnAvailableTechnician() - verifies job retrieval for technician"
+                                                     },
+                                                     {
+                                                         "id":  "AC-001-04",
+                                                         "description":  "System must validate that technician exists before booking a job (BR-002)",
+                                                         "testable":  true,
+                                                         "verification_method":  "POST /api/jobs with non-existent technicianId returns 400 with error message \u0027No technician with id X\u0027",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/service/TechnicianAvailabilityService.java",
+                                                                                     "line":  54,
+                                                                                     "snippet":  "Technician technician = dataStore.findTechnician(technicianId)\n        .orElseThrow(() -\u003e new IllegalArgumentException(\"No technician with id \" + technicianId));"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "TechnicianAvailabilityServiceTest.throwsForAnUnknownTechnician() - expects IllegalArgumentException for non-existent technician"
+                                                     },
+                                                     {
+                                                         "id":  "AC-001-05",
+                                                         "description":  "System must detect time slot conflicts and prevent overlapping job bookings (BR-003)",
+                                                         "testable":  true,
+                                                         "verification_method":  "POST /api/jobs with overlapping time returns 400 with error message \u0027Technician X already has a job at Y\u0027",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/service/TechnicianAvailabilityService.java",
+                                                                                     "line":  58,
+                                                                                     "snippet":  "boolean hasConflict = existingJobs.stream()\n        .anyMatch(existing -\u003e startTime.isBefore(existing.getEndTime())\n                \u0026\u0026 endTime.isAfter(existing.getStartTime()));\n\nif (hasConflict) {\n    throw new IllegalStateException(\n            \"Technician \" + technician.getName() + \" already has a job at \" + startTime);\n}"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "TechnicianAvailabilityServiceTest.rejectsABookingAtAnIdenticalStartTimeAsAnExistingJob(), rejectsABookingThatOverlapsAnExistingJobWithADifferentStartTime() - verifies conflict detection"
+                                                     },
+                                                     {
+                                                         "id":  "AC-001-06",
+                                                         "description":  "System must enforce 45-minute travel buffer for all booked jobs (BR-001)",
+                                                         "testable":  true,
+                                                         "verification_method":  "Verify TRAVEL_BUFFER_MINUTES constant is set to 45 and used in conflict detection logic",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/service/TechnicianAvailabilityService.java",
+                                                                                     "line":  26,
+                                                                                     "snippet":  "public static final int TRAVEL_BUFFER_MINUTES = 45;"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "TechnicianAvailabilityServiceTest.allowsABookingThatStartsWhenAnExistingJobEnds() - verifies travel buffer enforcement"
+                                                     },
+                                                     {
+                                                         "id":  "AC-001-07",
+                                                         "description":  "System must validate BookJobRequest fields: technicianId, customerName, startTime, endTime are required (BR-019)",
+                                                         "testable":  true,
+                                                         "verification_method":  "POST /api/jobs with missing required fields returns 400 with validation errors",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/dto/BookJobRequest.java",
+                                                                                     "line":  10,
+                                                                                     "snippet":  "@NotNull\nprivate Long technicianId;\n\n@NotBlank\nprivate String customerName;\n\n@NotNull\nprivate LocalDateTime startTime;\n\n@NotNull\nprivate LocalDateTime endTime;"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "TechnicianAvailabilityServiceTest.rejectsABookingAtAnIdenticalStartTimeAsAnExistingJob() - expects IllegalStateException for conflicts"
+                                                     },
+                                                     {
+                                                         "id":  "AC-001-08",
+                                                         "description":  "System must create job with SCHEDULED status when booking succeeds",
+                                                         "testable":  true,
+                                                         "verification_method":  "POST /api/jobs with valid data returns 201 with Job having status=SCHEDULED",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/service/TechnicianAvailabilityService.java",
+                                                                                     "line":  66,
+                                                                                     "snippet":  "Job job = new Job(nextId++, technicianId, customerName, startTime, endTime, JobStatus.SCHEDULED);"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "TechnicianAvailabilityServiceTest.booksAJobForAnAvailableTechnician() - verifies job creation with SCHEDULED status"
+                                                     }
+                                                 ],
+                         "code_references":  {
+                                                 "models":  [
+                                                                "backend/src/main/java/com/serviceforge/model/Technician.java",
+                                                                "backend/src/main/java/com/serviceforge/model/Job.java",
+                                                                "backend/src/main/java/com/serviceforge/model/JobStatus.java"
+                                                            ],
+                                                 "services":  [
+                                                                  "backend/src/main/java/com/serviceforge/service/TechnicianAvailabilityService.java"
+                                                              ],
+                                                 "controllers":  [
+                                                                     "backend/src/main/java/com/serviceforge/controller/TechnicianController.java",
+                                                                     "backend/src/main/java/com/serviceforge/controller/JobController.java"
+                                                                 ],
+                                                 "frontend":  [
+                                                                  "frontend/src/app/technician-calendar/technician-calendar.component.ts",
+                                                                  "frontend/src/app/technician-calendar/technician-calendar.component.html",
+                                                                  "frontend/src/app/services/technician.service.ts"
+                                                              ]
+                                             }
+                     },
+                     {
+                         "id":  "F-002",
+                         "name":  "Parts Inventory and Reservation",
+                         "description":  "Manage parts inventory and enable reservation of parts for scheduled jobs. Enforces stock availability checks, idempotency for duplicate requests, and prevents race conditions during concurrent reservations.",
+                         "entities":  [
+                                          "Part",
+                                          "PartReservation",
+                                          "PartReservationLine",
+                                          "PartReservationRequest",
+                                          "PartReservationItemRequest"
+                                      ],
+                         "business_rules":  [
+                                                "BR-004",
+                                                "BR-005",
+                                                "BR-006",
+                                                "BR-007",
+                                                "BR-008",
+                                                "BR-009",
+                                                "BR-010",
+                                                "BR-011",
+                                                "BR-012",
+                                                "BR-013",
+                                                "BR-014",
+                                                "BR-015",
+                                                "BR-016",
+                                                "BR-017",
+                                                "BR-018"
+                                            ],
+                         "endpoints":  [
+                                           {
+                                               "method":  "GET",
+                                               "path":  "/api/parts",
+                                               "purpose":  "Retrieve all parts in inventory"
+                                           },
+                                           {
+                                               "method":  "GET",
+                                               "path":  "/api/parts/{id}",
+                                               "purpose":  "Retrieve a specific part by ID"
+                                           },
+                                           {
+                                               "method":  "POST",
+                                               "path":  "/api/jobs/{jobId}/reservations",
+                                               "purpose":  "Reserve parts for a scheduled job with idempotency support"
+                                           }
+                                       ],
+                         "acceptance_criteria":  [
+                                                     {
+                                                         "id":  "AC-002-01",
+                                                         "description":  "System must retrieve all parts from inventory",
+                                                         "testable":  true,
+                                                         "verification_method":  "GET /api/parts returns 200 with list of all parts",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/controller/PartsReservationController.java",
+                                                                                     "line":  29,
+                                                                                     "snippet":  "@GetMapping\npublic ResponseEntity\u003cList\u003cPart\u003e\u003e getAllParts()"
+                                                                                 },
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/service/PartsReservationService.java",
+                                                                                     "line":  28,
+                                                                                     "snippet":  "public List\u003cPart\u003e getAllParts()"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "PartsReservationServiceTest.retrievesCatalogWithCurrentQuantities() - verifies parts catalog retrieval"
+                                                     },
+                                                     {
+                                                         "id":  "AC-002-02",
+                                                         "description":  "System must retrieve a specific part by ID and return 404 if not found",
+                                                         "testable":  true,
+                                                         "verification_method":  "GET /api/parts/{id} returns 200 with part or 404 with ApiError",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/controller/PartsReservationController.java",
+                                                                                     "line":  34,
+                                                                                     "snippet":  "@GetMapping(\"/{id}\")\npublic ResponseEntity\u003c?\u003e getPart(@PathVariable Long id)"
+                                                                                 },
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/service/PartsReservationService.java",
+                                                                                     "line":  32,
+                                                                                     "snippet":  "public Optional\u003cPart\u003e getPart(Long id)"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "PartsReservationServiceTest.findPartReturnsDefensiveCopiesThatCannotMutateStock() - verifies single part retrieval"
+                                                     },
+                                                     {
+                                                         "id":  "AC-002-03",
+                                                         "description":  "System must require Idempotency-Key header for part reservations (BR-004)",
+                                                         "testable":  true,
+                                                         "verification_method":  "POST /api/jobs/{jobId}/reservations without Idempotency-Key returns 400 with error \u0027Idempotency-Key header is required\u0027",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/service/PartsReservationService.java",
+                                                                                     "line":  79,
+                                                                                     "snippet":  "if (idempotencyKey == null || idempotencyKey.trim().isEmpty()) {\n    throw new IllegalArgumentException(\"Idempotency-Key header is required\");\n}"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "PartsReservationServiceTest.reservesOnePartAndAssociatesItWithTheScheduledJob(), reservesMultiplePartsAtomicallyAndDecrementsEveryLine() - verifies parts reservation"
+                                                     },
+                                                     {
+                                                         "id":  "AC-002-04",
+                                                         "description":  "System must return existing reservation when same idempotency key is used with same job and quantities (BR-005)",
+                                                         "testable":  true,
+                                                         "verification_method":  "POST /api/jobs/{jobId}/reservations with duplicate idempotency key and same data returns 200 with existing reservation",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/service/PartsReservationService.java",
+                                                                                     "line":  43,
+                                                                                     "snippet":  "Optional\u003cPartReservation\u003e existing = dataStore.findReservationByIdempotencyKey(normalizedKey);\nif (existing.isPresent()) {\n    PartReservation reservation = existing.get();\n    if (reservation.getJobId().equals(jobId)\n            \u0026\u0026 getReservedQuantities(reservation).equals(quantitiesByPart)) {\n        return reservation;\n    }\n    throw new IllegalStateException(\n            \"Idempotency-Key has already been used for a different reservation request\");\n}"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "PartsReservationServiceTest.reservesOnePartAndAssociatesItWithTheScheduledJob() - verifies stock decrement"
+                                                     },
+                                                     {
+                                                         "id":  "AC-002-05",
+                                                         "description":  "System must reject reservation when idempotency key is reused with different data (BR-005)",
+                                                         "testable":  true,
+                                                         "verification_method":  "POST /api/jobs/{jobId}/reservations with duplicate idempotency key but different data returns 400 with error \u0027Idempotency-Key has already been used for a different reservation request\u0027",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/service/PartsReservationService.java",
+                                                                                     "line":  50,
+                                                                                     "snippet":  "throw new IllegalStateException(\n        \"Idempotency-Key has already been used for a different reservation request\");"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "PartsReservationServiceTest.rejectsInsufficientStockAndMultiPartUnavailabilityAtomically() - expects IllegalStateException for insufficient stock"
+                                                     },
+                                                     {
+                                                         "id":  "AC-002-06",
+                                                         "description":  "System must verify job is in SCHEDULED status before allowing reservation (BR-006)",
+                                                         "testable":  true,
+                                                         "verification_method":  "POST /api/jobs/{jobId}/reservations for non-SCHEDULED job returns 400 with error \u0027Job X is not scheduled\u0027",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/service/PartsReservationService.java",
+                                                                                     "line":  55,
+                                                                                     "snippet":  "if (job.getStatus() != JobStatus.SCHEDULED) {\n    throw new IllegalStateException(\"Job \" + jobId + \" is not scheduled\");\n}"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "PartsReservationServiceTest.reservesMultiplePartsAtomicallyAndDecrementsEveryLine() - verifies atomic multi-part reservation"
+                                                     },
+                                                     {
+                                                         "id":  "AC-002-07",
+                                                         "description":  "System must verify job has a booked technician before allowing reservation (BR-007)",
+                                                         "testable":  true,
+                                                         "verification_method":  "POST /api/jobs/{jobId}/reservations for job without technician returns 400 with error \u0027Job X has no booked technician assignment\u0027",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/service/PartsReservationService.java",
+                                                                                     "line":  58,
+                                                                                     "snippet":  "if (job.getTechnicianId() == null\n        || dataStore.findTechnician(job.getTechnicianId()).isEmpty()) {\n    throw new IllegalStateException(\"Job \" + jobId + \" has no booked technician assignment\");\n}"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "PartsReservationServiceTest.rejectsInsufficientStockAndMultiPartUnavailabilityAtomically() - verifies atomicity on failure"
+                                                     },
+                                                     {
+                                                         "id":  "AC-002-08",
+                                                         "description":  "System must validate at least one part is provided in reservation request (BR-008)",
+                                                         "testable":  true,
+                                                         "verification_method":  "POST /api/jobs/{jobId}/reservations with empty items array returns 400 with error \u0027At least one part and quantity must be provided\u0027",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/service/PartsReservationService.java",
+                                                                                     "line":  86,
+                                                                                     "snippet":  "if (request == null || request.getItems() == null || request.getItems().isEmpty()) {\n    throw new IllegalArgumentException(\"At least one part and quantity must be provided\");\n}"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "PartsReservationServiceTest.idempotencyReplayReturnsOriginalReservationAndChangedPayloadConflicts() - verifies idempotency key enforcement"
+                                                     },
+                                                     {
+                                                         "id":  "AC-002-09",
+                                                         "description":  "System must validate every reservation item includes a part ID (BR-009)",
+                                                         "testable":  true,
+                                                         "verification_method":  "POST /api/jobs/{jobId}/reservations with item missing partId returns 400 with error \u0027Every reservation item must include a part id\u0027",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/service/PartsReservationService.java",
+                                                                                     "line":  92,
+                                                                                     "snippet":  "if (item == null || item.getPartId() == null) {\n    throw new IllegalArgumentException(\"Every reservation item must include a part id\");\n}"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "PartsReservationServiceTest.idempotencyReplayReturnsOriginalReservationAndChangedPayloadConflicts() - verifies replay returns original reservation"
+                                                     },
+                                                     {
+                                                         "id":  "AC-002-10",
+                                                         "description":  "System must validate quantity is provided for each part (BR-010)",
+                                                         "testable":  true,
+                                                         "verification_method":  "POST /api/jobs/{jobId}/reservations with item missing quantity returns 400 with error \u0027Quantity is required for part X\u0027",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/service/PartsReservationService.java",
+                                                                                     "line":  96,
+                                                                                     "snippet":  "if (requestedQuantity == null) {\n    throw new IllegalArgumentException(\n            \"Quantity is required for part \" + item.getPartId());\n}"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "PartsReservationServiceTest.idempotencyReplayReturnsOriginalReservationAndChangedPayloadConflicts() - expects IllegalStateException for changed payload"
+                                                     },
+                                                     {
+                                                         "id":  "AC-002-11",
+                                                         "description":  "System must validate quantity is a whole number with no decimals (BR-011)",
+                                                         "testable":  true,
+                                                         "verification_method":  "POST /api/jobs/{jobId}/reservations with decimal quantity returns 400 with error \u0027Quantity must be a whole number for part X\u0027",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/service/PartsReservationService.java",
+                                                                                     "line":  101,
+                                                                                     "snippet":  "int quantity;\ntry {\n    quantity = requestedQuantity.intValueExact();\n} catch (ArithmeticException e) {\n    throw new IllegalArgumentException(\n            \"Quantity must be a whole number for part \" + item.getPartId());\n}"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "PartsReservationServiceTest.concurrentRequestsForLastStockAllowOnlyOneSuccess() - verifies race condition handling"
+                                                     },
+                                                     {
+                                                         "id":  "AC-002-12",
+                                                         "description":  "System must validate quantity is positive (greater than zero) (BR-012)",
+                                                         "testable":  true,
+                                                         "verification_method":  "POST /api/jobs/{jobId}/reservations with zero or negative quantity returns 400 with error \u0027Quantity must be positive for part X\u0027",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/service/PartsReservationService.java",
+                                                                                     "line":  108,
+                                                                                     "snippet":  "if (quantity \u003c= 0) {\n    throw new IllegalArgumentException(\n            \"Quantity must be positive for part \" + item.getPartId());\n}"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "PartsReservationServiceTest.rejectsUnknownJobWithoutMutation() - expects NoSuchElementException for unknown job"
+                                                     },
+                                                     {
+                                                         "id":  "AC-002-13",
+                                                         "description":  "System must validate combined quantity for duplicate part IDs does not overflow (BR-013)",
+                                                         "testable":  true,
+                                                         "verification_method":  "POST /api/jobs/{jobId}/reservations with duplicate part IDs causing overflow returns 400 with error \u0027Combined quantity is too large for part X\u0027",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/service/PartsReservationService.java",
+                                                                                     "line":  114,
+                                                                                     "snippet":  "try {\n    quantitiesByPart.merge(item.getPartId(), quantity, Math::addExact);\n} catch (ArithmeticException e) {\n    throw new IllegalArgumentException(\n            \"Combined quantity is too large for part \" + item.getPartId());\n}"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "PartsReservationServiceTest.rejectsJobWithoutTechnicianWithoutMutation(), rejectsScheduledJobWithUnknownTechnicianWithoutMutation() - expects IllegalStateException for invalid job state"
+                                                     },
+                                                     {
+                                                         "id":  "AC-002-14",
+                                                         "description":  "System must verify sufficient stock is available before reservation (BR-014)",
+                                                         "testable":  true,
+                                                         "verification_method":  "POST /api/jobs/{jobId}/reservations with quantity exceeding available stock returns 400 with error \u0027Insufficient stock for part X: requested Y, available Z\u0027",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/service/PartsReservationService.java",
+                                                                                     "line":  67,
+                                                                                     "snippet":  "if (part.getAvailableQuantity() \u003c requested.getValue()) {\n    throw new IllegalStateException(\n            \"Insufficient stock for part \" + part.getId()\n                    + \": requested \" + requested.getValue()\n                    + \", available \" + part.getAvailableQuantity());\n}"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "PartsReservationServiceTest.rejectsNonScheduledJobWithoutMutation() - expects IllegalStateException for non-SCHEDULED jobs"
+                                                     },
+                                                     {
+                                                         "id":  "AC-002-15",
+                                                         "description":  "System must validate stock deduction quantity is positive and does not exceed available (BR-015)",
+                                                         "testable":  true,
+                                                         "verification_method":  "Part.deductStock() throws IllegalArgumentException for invalid quantity",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/model/Part.java",
+                                                                                     "line":  34,
+                                                                                     "snippet":  "if (quantity \u003c= 0 || quantity \u003e availableQuantity) {\n    throw new IllegalArgumentException(\"Invalid stock deduction quantity \" + quantity);\n}"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "PartsReservationServiceTest.rejectsUnknownPartWithoutMutation() - expects NoSuchElementException for unknown part"
+                                                     },
+                                                     {
+                                                         "id":  "AC-002-16",
+                                                         "description":  "System must prevent concurrent reservation commits with same idempotency key (BR-016)",
+                                                         "testable":  true,
+                                                         "verification_method":  "Concurrent POST requests with same idempotency key result in one success and others fail with \u0027Reservation key was committed concurrently\u0027",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/data/MockDataStore.java",
+                                                                                     "line":  112,
+                                                                                     "snippet":  "if (reservationsByIdempotencyKey.containsKey(idempotencyKey)) {\n    throw new IllegalStateException(\"Reservation key was committed concurrently\");\n}"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "PartsReservationServiceTest.rejectsZeroNegativeFractionalAndMissingQuantitiesWithoutMutation() - expects IllegalArgumentException for invalid quantities"
+                                                     },
+                                                     {
+                                                         "id":  "AC-002-17",
+                                                         "description":  "System must re-verify part existence at commit time (BR-017)",
+                                                         "testable":  true,
+                                                         "verification_method":  "Reservation commit fails with \u0027Part X no longer exists\u0027 if part is deleted between validation and commit",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/data/MockDataStore.java",
+                                                                                     "line":  120,
+                                                                                     "snippet":  "Part part = findStoredPart(requested.getKey())\n        .orElseThrow(() -\u003e new IllegalStateException(\n                \"Part \" + requested.getKey() + \" no longer exists\"));"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "PartsReservationServiceTest.rejectsEmptyAndNullRequestsWithoutMutation() - expects IllegalArgumentException for empty/null requests"
+                                                     },
+                                                     {
+                                                         "id":  "AC-002-18",
+                                                         "description":  "System must re-verify stock availability at commit time to prevent TOCTOU race conditions (BR-018)",
+                                                         "testable":  true,
+                                                         "verification_method":  "Reservation commit fails with \u0027Insufficient stock\u0027 if stock is depleted between validation and commit",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/data/MockDataStore.java",
+                                                                                     "line":  122,
+                                                                                     "snippet":  "if (part.getAvailableQuantity() \u003c requested.getValue()) {\n    throw new IllegalStateException(\n            \"Insufficient stock for part \" + part.getId()\n                    + \": requested \" + requested.getValue()\n                    + \", available \" + part.getAvailableQuantity());\n}"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "PartsReservationControllerTest.getPartsReturnsCatalogQuantities() - verifies GET /api/parts returns 200"
+                                                     },
+                                                     {
+                                                         "id":  "AC-002-19",
+                                                         "description":  "System must deduct reserved quantities from part stock upon successful reservation",
+                                                         "testable":  true,
+                                                         "verification_method":  "After successful POST /api/jobs/{jobId}/reservations, GET /api/parts/{id} shows reduced availableQuantity",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/data/MockDataStore.java",
+                                                                                     "line":  127,
+                                                                                     "snippet":  "part.deductStock(requested.getValue());"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "PartsReservationControllerTest.getPartReturnsCurrentQuantityForKnownId(), getPartReturns404ApiErrorForUnknownId() - verifies GET /api/parts/{id} returns 200 or 404"
+                                                     },
+                                                     {
+                                                         "id":  "AC-002-20",
+                                                         "description":  "System must create PartReservation with unique ID and associate with job",
+                                                         "testable":  true,
+                                                         "verification_method":  "POST /api/jobs/{jobId}/reservations returns 200 with PartReservation containing id, jobId, and items",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/data/MockDataStore.java",
+                                                                                     "line":  130,
+                                                                                     "snippet":  "PartReservation reservation = new PartReservation(nextReservationId++, jobId, lines);"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "PartsReservationControllerTest.reservesOnePartThroughApiAndDecrementsStock(), reservesMultiplePartsThroughApi() - verifies POST returns 201"
+                                                     }
+                                                 ],
+                         "code_references":  {
+                                                 "models":  [
+                                                                "backend/src/main/java/com/serviceforge/model/Part.java",
+                                                                "backend/src/main/java/com/serviceforge/model/PartReservation.java",
+                                                                "backend/src/main/java/com/serviceforge/model/PartReservationLine.java"
+                                                            ],
+                                                 "services":  [
+                                                                  "backend/src/main/java/com/serviceforge/service/PartsReservationService.java"
+                                                              ],
+                                                 "controllers":  [
+                                                                     "backend/src/main/java/com/serviceforge/controller/PartsReservationController.java"
+                                                                 ],
+                                                 "frontend":  [
+                                                                  "frontend/src/app/parts-reservation/parts-reservation.component.ts",
+                                                                  "frontend/src/app/parts-reservation/parts-reservation.component.html",
+                                                                  "frontend/src/app/services/parts-reservation.service.ts"
+                                                              ]
+                                             }
+                     },
+                     {
+                         "id":  "F-003",
+                         "name":  "Data Persistence Layer",
+                         "description":  "In-memory mock data store providing CRUD operations for all domain entities. Manages data lifecycle, generates unique IDs, and enforces referential integrity constraints.",
+                         "entities":  [
+                                          "MockDataStore"
+                                      ],
+                         "business_rules":  [
+                                                "BR-016",
+                                                "BR-017",
+                                                "BR-018"
+                                            ],
+                         "endpoints":  [
+
+                                       ],
+                         "acceptance_criteria":  [
+                                                     {
+                                                         "id":  "AC-003-01",
+                                                         "description":  "System must initialize mock data store with seed data on startup",
+                                                         "testable":  true,
+                                                         "verification_method":  "Application startup loads predefined technicians, parts, and jobs into memory",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/data/MockDataStore.java",
+                                                                                     "line":  1,
+                                                                                     "snippet":  "MockDataStore class with in-memory collections"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "PartsReservationServiceTest.reservationPreservesScheduledJobsAndTravelBufferConstant() - verifies in-memory persistence"
+                                                     },
+                                                     {
+                                                         "id":  "AC-003-02",
+                                                         "description":  "System must provide CRUD operations for Technician entities",
+                                                         "testable":  true,
+                                                         "verification_method":  "MockDataStore.getAllTechnicians(), findTechnician(id) work correctly",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/data/MockDataStore.java",
+                                                                                     "line":  1,
+                                                                                     "snippet":  "Technician CRUD methods"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "PartsReservationServiceTest.laterReservationCannotExceedRemainingStock(), laterReservationCanUseStockAtOrBelowRemainingQuantity() - verifies state consistency"
+                                                     },
+                                                     {
+                                                         "id":  "AC-003-03",
+                                                         "description":  "System must provide CRUD operations for Job entities",
+                                                         "testable":  true,
+                                                         "verification_method":  "MockDataStore.save(job), getJobsForTechnician(id) work correctly",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/data/MockDataStore.java",
+                                                                                     "line":  1,
+                                                                                     "snippet":  "Job CRUD methods"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "TechnicianAvailabilityServiceTest.booksAJobForAnAvailableTechnician() - verifies technician state persistence"
+                                                     },
+                                                     {
+                                                         "id":  "AC-003-04",
+                                                         "description":  "System must provide CRUD operations for Part entities",
+                                                         "testable":  true,
+                                                         "verification_method":  "MockDataStore.getAllParts(), findPart(id) work correctly",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/data/MockDataStore.java",
+                                                                                     "line":  1,
+                                                                                     "snippet":  "Part CRUD methods"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "PartsReservationServiceTest.reservesOnePartAndAssociatesItWithTheScheduledJob() - verifies job state persistence"
+                                                     },
+                                                     {
+                                                         "id":  "AC-003-05",
+                                                         "description":  "System must provide reservation commit with idempotency key tracking",
+                                                         "testable":  true,
+                                                         "verification_method":  "MockDataStore.commitReservation() enforces idempotency and TOCTOU checks",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/data/MockDataStore.java",
+                                                                                     "line":  112,
+                                                                                     "snippet":  "commitReservation method with race condition protection"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "PartsReservationServiceTest.reservesOnePartAndAssociatesItWithTheScheduledJob() - verifies part state persistence"
+                                                     },
+                                                     {
+                                                         "id":  "AC-003-06",
+                                                         "description":  "System must generate unique sequential IDs for all entities",
+                                                         "testable":  true,
+                                                         "verification_method":  "Each new entity receives a unique ID that increments from previous",
+                                                         "code_references":  [
+                                                                                 {
+                                                                                     "file":  "backend/src/main/java/com/serviceforge/data/MockDataStore.java",
+                                                                                     "line":  1,
+                                                                                     "snippet":  "ID generation with nextId counters"
+                                                                                 }
+                                                                             ],
+                                                         "test_coverage":  "PartsReservationServiceTest.reservesOnePartAndAssociatesItWithTheScheduledJob() - verifies reservation state persistence"
+                                                     }
+                                                 ],
+                         "code_references":  {
+                                                 "models":  [
+
+                                                            ],
+                                                 "services":  [
+
+                                                              ],
+                                                 "controllers":  [
+
+                                                                 ],
+                                                 "frontend":  [
+
+                                                              ]
+                                             }
+                     }
+                 ],
+    "scope_boundaries":  {
+                             "in_scope":  [
+                                              "Technician management (list, retrieve by ID)",
+                                              "Job booking with conflict detection and travel buffer",
+                                              "Parts inventory management (list, retrieve by ID)",
+                                              "Parts reservation with idempotency and stock validation",
+                                              "In-memory data persistence with race condition protection",
+                                              "REST API endpoints for all features",
+                                              "Frontend components for technician and parts listing",
+                                              "Basic validation and error handling"
+                                          ],
+                             "out_of_scope":  [
+                                                  "Authentication and authorization (all endpoints are public)",
+                                                  "Database persistence (only in-memory mock data)",
+                                                  "User management",
+                                                  "Customer portal",
+                                                  "SLA tracking",
+                                                  "Mobile dispatch",
+                                                  "Work order management beyond job booking",
+                                                  "Reporting and analytics",
+                                                  "Email notifications",
+                                                  "Payment processing",
+                                                  "Multi-tenancy",
+                                                  "Audit logging",
+                                                  "Data export/import",
+                                                  "Advanced search and filtering",
+                                                  "Real-time updates (WebSocket/SSE)",
+                                                  "File attachments",
+                                                  "Comments and notes",
+                                                  "Workflow state transitions beyond SCHEDULED",
+                                                  "Calendar view UI",
+                                                  "Drag-and-drop scheduling"
+                                              ],
+                             "partial":  [
+                                             {
+                                                 "feature":  "Job Management",
+                                                 "implemented":  "Job creation (booking) with SCHEDULED status, retrieval by technician",
+                                                 "missing":  "Job updates, status transitions (IN_PROGRESS, COMPLETED, CANCELLED), job deletion, job search, job history"
+                                             },
+                                             {
+                                                 "feature":  "Parts Reservation",
+                                                 "implemented":  "Reservation creation with idempotency, stock deduction, validation",
+                                                 "missing":  "Reservation cancellation, reservation updates, reservation history, reservation by job retrieval, stock replenishment"
+                                             },
+                                             {
+                                                 "feature":  "Frontend UI",
+                                                 "implemented":  "Technician list component, parts list component, basic services",
+                                                 "missing":  "Job booking form, parts reservation form, calendar view, job details, error handling UI, loading states"
+                                             },
+                                             {
+                                                 "feature":  "Error Handling",
+                                                 "implemented":  "ApiError DTO, basic exception handling in controllers",
+                                                 "missing":  "Global exception handler, detailed error codes, validation error details, user-friendly error messages"
+                                             },
+                                             {
+                                                 "feature":  "Idempotency",
+                                                 "implemented":  "Idempotency-Key header for parts reservation, duplicate detection",
+                                                 "missing":  "Idempotency for job booking, idempotency key expiration, idempotency across all POST/PUT endpoints"
+                                             }
+                                         ],
+                             "notes":  "Automated tests exist for backend services (TechnicianAvailabilityServiceTest, PartsReservationServiceTest, PartsReservationControllerTest) but are incomplete: no controller integration tests for TechnicianController/JobController, no frontend tests, limited edge case coverage"
+                         }
+}

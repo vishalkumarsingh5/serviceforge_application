@@ -28,6 +28,16 @@ Runs on `http://localhost:4200` and calls the backend above.
 
 Start at **[`AGENTS.md`](AGENTS.md)**. It's the entry point for Claude Code, GitHub Copilot, Codex, or any equivalent tool, and it points to everything else: the orchestration pipeline, the agent role definitions, the skills, and the feature specs.
 
+### Multi-Tool Support
+
+This repository is configured for multiple AI coding tools:
+
+- **Claude Code:** See [`CLAUDE.md`](CLAUDE.md) and [`.claude/README.md`](.claude/README.md)
+- **GitHub Copilot:** See [`.github/copilot-instructions.md`](.github/copilot-instructions.md)
+- **Other tools:** See [`MULTI-TOOL-GUIDE.md`](MULTI-TOOL-GUIDE.md)
+
+All tools follow the same workflow defined in [`pipeline/orchestration.md`](pipeline/orchestration.md) and produce the same artifacts. Only invocation syntax differs.
+
 ## What's deliberately here
 
 - A real, working technician-booking flow (list technicians → view their jobs → book a new one).

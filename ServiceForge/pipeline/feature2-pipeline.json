@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "feature": {
+    "id": "feature-2",
+    "name": "Stock and Parts Reservation",
+    "specification": "pipeline/features/feature-2-parts-reservation.md"
+  },
+  "status": {
+    "current_stage": "implementation_review",
+    "overall_status": "blocked",
+    "review_outcome": "No-Ship"
+  },
+  "retry_tracking": {
+    "design_review_retry_count": 0,
+    "debug_loop_retry_count": 0,
+    "implementation_review_retry_count": 0,
+    "max_retries_per_type": 3
+  },
+  "stages": [
+    {
+      "id": "ba",
+      "status": "completed",
+      "evidence": ["pipeline/features/feature-2-parts-reservation.md"]
+    },
+    {
+      "id": "architect",
+      "status": "completed",
+      "evidence": ["pipeline/decisions/feature-2-decisions.md"]
+    },
+    {
+      "id": "design_review",
+      "status": "completed"
+    },
+    {
+      "id": "planning",
+      "status": "completed"
+    },
+    {
+      "id": "developer",
+      "status": "completed",
+      "evidence": [
+        "backend/src/main/java/com/serviceforge/controller/PartReservationController.java",
+        "backend/src/main/java/com/serviceforge/service/PartReservationService.java",
+        "frontend/src/app/components/part-reservation/part-reservation.component.ts"
+      ]
+    },
+    {
+      "id": "tester",
+      "status": "completed",
+      "evidence": [
+        "pipeline/feature2/validation-report.md",
+        "backend/src/test/java/com/serviceforge/service/PartReservationServiceTest.java"
+      ]
+    },
+    {
+      "id": "implementation_review",
+      "status": "blocked",
+      "review_outcome": "No-Ship",
+      "automation_status": null,
+      "automation_completed_at": null,
+      "blocking_findings": [
+        {
+          "id": "E-2",
+          "description": "Selected release source is not published; local branch has no upstream, and 12 untracked entries mean the worktree is not clean"
+        },
+        {
+          "id": "ENV-1",
+          "description": "User reports owner approval and review of release checks, but the authoritative required-check policy and explicit pass statuses on the exact published source are not recorded"
+        }
+      ],
+      "next_action": "Human: publish selected release source and establish clean release worktree. Record authoritative required-check policy, passing statuses on exact published source/PR head, and required human approvals. Then request fresh implementation review."
+    }
+  ],
+  "release": {
+    "commit_sha": null,
+    "commit_created_at": null,
+    "commit_message": null,
+    "push_status": null,
+    "push_commit_sha": null,
+    "push_branch": null,
+    "push_remote": null,
+    "pushed_at": null,
+    "pr_number": null,
+    "pr_url": null,
+    "pr_status": null,
+    "pr_state": null,
+    "pr_created_at": null,
+    "pr_base_branch": null,
+    "pr_head_branch": null,
+    "pr_review_status": null,
+    "pr_review_posted_at": null
+  },
+  "token_summary": {
+    "tracked_total": null,
+    "feature_budget": 280000,
+    "warning_threshold": 224000,
+    "extreme_threshold": 420000,
+    "warning_level": "none",
+    "notes": "Token tracking optional; warnings only, no blocking unless extreme overrun (150%+)"
+  },
+  "metadata": {
+    "created_at": "2026-12-08T15:49:00+05:30",
+    "last_updated": "2026-12-10T14:20:00+05:30"
+  }
+}

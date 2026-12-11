@@ -1,0 +1,229 @@
+{
+  "phase": "scan",
+  "critic": "scan-critic",
+  "decision": "APPROVED_WITH_CORRECTIONS",
+  "validated_at": "2026-12-10T21:34:24+05:30",
+  "findings": {
+    "source_inventory": {
+      "status": "CORRECTED",
+      "notes": "File counts were inaccurate. Evidence claimed 41 total files, actual count is 37 files (20 Java including tests, 10 TypeScript, 3 HTML, 3 CSS, 1 environment). LOC counts also differ: Java actual is 1476 vs claimed 1227, TypeScript actual is 367 vs claimed 322. Total LOC is approximately 1843 vs claimed 1759.",
+      "corrections": {
+        "total_files": {
+          "claimed": 41,
+          "actual": 37,
+          "variance": "-9.8%"
+        },
+        "java_files": {
+          "claimed": 20,
+          "actual": 20,
+          "status": "CORRECT"
+        },
+        "typescript_files": {
+          "claimed": 12,
+          "actual": 10,
+          "variance": "-16.7%"
+        },
+        "html_files": {
+          "claimed": 4,
+          "actual": 3,
+          "variance": "-25%"
+        },
+        "css_files": {
+          "claimed": 4,
+          "actual": 3,
+          "variance": "-25%"
+        },
+        "java_loc": {
+          "claimed": 1227,
+          "actual": 1476,
+          "variance": "+20.3%"
+        },
+        "typescript_loc": {
+          "claimed": 322,
+          "actual": 367,
+          "variance": "+14.0%"
+        }
+      }
+    },
+    "technology_stack": {
+      "status": "VERIFIED",
+      "notes": "All technology stack claims verified against pom.xml and package.json. Spring Boot 3.2.5, Java 17, Angular 17.3.0, TypeScript 5.4.2 all confirmed. All listed dependencies exist and versions match.",
+      "verified_items": [
+        "Spring Boot 3.2.5 in pom.xml",
+        "Java 17 in pom.xml properties",
+        "Angular 17.3.0 in package.json",
+        "TypeScript 5.4.2 in package.json devDependencies",
+        "spring-boot-starter-web dependency",
+        "spring-boot-starter-validation dependency",
+        "spring-boot-starter-test dependency",
+        "All Angular dependencies (@angular/core, @angular/common, etc.)",
+        "rxjs 7.8.0",
+        "zone.js 0.14.4"
+      ]
+    },
+    "rest_endpoints": {
+      "status": "VERIFIED",
+      "notes": "All 7 REST endpoints verified in source code. Controller classes exist at specified paths, HTTP method annotations are correct, endpoint paths are accurate, and line numbers are correct. No additional endpoints found.",
+      "verified_endpoints": [
+        {
+          "method": "POST",
+          "path": "/api/jobs",
+          "controller": "JobController",
+          "file": "backend/src/main/java/com/serviceforge/controller/JobController.java",
+          "claimed_line": 24,
+          "actual_line": 24,
+          "status": "VERIFIED"
+        },
+        {
+          "method": "GET",
+          "path": "/api/parts",
+          "controller": "PartsReservationController",
+          "file": "backend/src/main/java/com/serviceforge/controller/PartsReservationController.java",
+          "claimed_line": 30,
+          "actual_line": 30,
+          "status": "VERIFIED"
+        },
+        {
+          "method": "GET",
+          "path": "/api/parts/{id}",
+          "controller": "PartsReservationController",
+          "file": "backend/src/main/java/com/serviceforge/controller/PartsReservationController.java",
+          "claimed_line": 35,
+          "actual_line": 35,
+          "status": "VERIFIED"
+        },
+        {
+          "method": "POST",
+          "path": "/api/jobs/{jobId}/reservations",
+          "controller": "PartsReservationController",
+          "file": "backend/src/main/java/com/serviceforge/controller/PartsReservationController.java",
+          "claimed_line": 42,
+          "actual_line": 42,
+          "status": "VERIFIED"
+        },
+        {
+          "method": "GET",
+          "path": "/api/technicians",
+          "controller": "TechnicianController",
+          "file": "backend/src/main/java/com/serviceforge/controller/TechnicianController.java",
+          "claimed_line": 25,
+          "actual_line": 25,
+          "status": "VERIFIED"
+        },
+        {
+          "method": "GET",
+          "path": "/api/technicians/{id}",
+          "controller": "TechnicianController",
+          "file": "backend/src/main/java/com/serviceforge/controller/TechnicianController.java",
+          "claimed_line": 30,
+          "actual_line": 30,
+          "status": "VERIFIED"
+        },
+        {
+          "method": "GET",
+          "path": "/api/technicians/{id}/jobs",
+          "controller": "TechnicianController",
+          "file": "backend/src/main/java/com/serviceforge/controller/TechnicianController.java",
+          "claimed_line": 37,
+          "actual_line": 37,
+          "status": "VERIFIED"
+        }
+      ],
+      "total_endpoints_found": 7,
+      "total_endpoints_claimed": 7,
+      "missing_endpoints": []
+    },
+    "security_findings": {
+      "status": "VERIFIED",
+      "notes": "All security findings verified. No Spring Security dependency in pom.xml, no authentication/authorization annotations found in any controller. All three controllers (JobController, PartsReservationController, TechnicianController) lack security annotations. Idempotency-Key header is indeed optional (required=false) at line 44 of PartsReservationController. Severity assessments are appropriate.",
+      "verified_findings": [
+        {
+          "type": "missing_authentication",
+          "severity": "high",
+          "file": "backend/src/main/java/com/serviceforge/controller/JobController.java",
+          "claimed_line": 14,
+          "actual_line": 14,
+          "status": "VERIFIED",
+          "evidence": "No @PreAuthorize, @Secured, or @RolesAllowed annotations found. No Spring Security dependency in pom.xml."
+        },
+        {
+          "type": "missing_authentication",
+          "severity": "high",
+          "file": "backend/src/main/java/com/serviceforge/controller/PartsReservationController.java",
+          "claimed_line": 20,
+          "actual_line": 20,
+          "status": "VERIFIED",
+          "evidence": "No @PreAuthorize, @Secured, or @RolesAllowed annotations found. No Spring Security dependency in pom.xml."
+        },
+        {
+          "type": "missing_authentication",
+          "severity": "high",
+          "file": "backend/src/main/java/com/serviceforge/controller/TechnicianController.java",
+          "claimed_line": 15,
+          "actual_line": 15,
+          "status": "VERIFIED",
+          "evidence": "No @PreAuthorize, @Secured, or @RolesAllowed annotations found. No Spring Security dependency in pom.xml."
+        },
+        {
+          "type": "optional_idempotency_key",
+          "severity": "medium",
+          "file": "backend/src/main/java/com/serviceforge/controller/PartsReservationController.java",
+          "claimed_line": 44,
+          "actual_line": 44,
+          "status": "VERIFIED",
+          "evidence": "Line 44 shows: @RequestHeader(value = \"Idempotency-Key\", required = false)"
+        }
+      ]
+    }
+  },
+  "corrections_needed": [
+    {
+      "field": "source_inventory.total_files",
+      "claimed": 41,
+      "actual": 37,
+      "action": "Update to 37"
+    },
+    {
+      "field": "source_inventory.by_type.typescript.count",
+      "claimed": 12,
+      "actual": 10,
+      "action": "Update to 10"
+    },
+    {
+      "field": "source_inventory.by_type.html.count",
+      "claimed": 4,
+      "actual": 3,
+      "action": "Update to 3"
+    },
+    {
+      "field": "source_inventory.by_type.css.count",
+      "claimed": 4,
+      "actual": 3,
+      "action": "Update to 3"
+    },
+    {
+      "field": "source_inventory.by_type.java.loc",
+      "claimed": 1227,
+      "actual": 1476,
+      "action": "Update to 1476"
+    },
+    {
+      "field": "source_inventory.by_type.typescript.loc",
+      "claimed": 322,
+      "actual": 367,
+      "action": "Update to 367"
+    },
+    {
+      "field": "source_inventory.total_loc",
+      "claimed": 1759,
+      "actual": 1843,
+      "action": "Recalculate based on actual file counts"
+    }
+  ],
+  "summary": {
+    "overall_assessment": "APPROVED_WITH_CORRECTIONS",
+    "critical_findings": "None - all REST endpoints, technology stack, and security findings are accurate",
+    "non_critical_corrections": "File counts and LOC counts need correction but do not invalidate the core findings",
+    "recommendation": "Approve SCAN phase with requirement to update source inventory metrics. All substantive findings (REST endpoints, technology stack, security issues) are verified and accurate."
+  }
+}

@@ -1,0 +1,378 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Documentation Evidence Schema",
+  "description": "Schema for DOCUMENT phase output: architecture documentation, C4 diagrams, regression baseline, and API documentation",
+  "type": "object",
+  "required": [
+    "phase",
+    "timestamp",
+    "repository",
+    "architecture",
+    "c4_diagrams",
+    "regression_baseline",
+    "api_documentation"
+  ],
+  "properties": {
+    "phase": {
+      "type": "string",
+      "const": "document"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "repository": {
+      "type": "string"
+    },
+    "architecture": {
+      "type": "object",
+      "required": [
+        "system_overview",
+        "technology_stack",
+        "domain_model",
+        "business_rules_summary",
+        "api_surface",
+        "data_flows",
+        "security_posture"
+      ],
+      "properties": {
+        "system_overview": {
+          "type": "object",
+          "required": ["description", "purpose", "key_capabilities"],
+          "properties": {
+            "description": { "type": "string" },
+            "purpose": { "type": "string" },
+            "key_capabilities": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          }
+        },
+        "technology_stack": {
+          "type": "object",
+          "required": ["backend", "frontend", "data_storage"],
+          "properties": {
+            "backend": {
+              "type": "object",
+              "required": ["language", "framework", "version", "key_dependencies"],
+              "properties": {
+                "language": { "type": "string" },
+                "framework": { "type": "string" },
+                "version": { "type": "string" },
+                "key_dependencies": {
+                  "type": "array",
+                  "items": { "type": "string" }
+                }
+              }
+            },
+            "frontend": {
+              "type": "object",
+              "required": ["language", "framework", "version", "key_dependencies"],
+              "properties": {
+                "language": { "type": "string" },
+                "framework": { "type": "string" },
+                "version": { "type": "string" },
+                "key_dependencies": {
+                  "type": "array",
+                  "items": { "type": "string" }
+                }
+              }
+            },
+            "data_storage": {
+              "type": "object",
+              "required": ["type", "implementation"],
+              "properties": {
+                "type": { "type": "string" },
+                "implementation": { "type": "string" }
+              }
+            }
+          }
+        },
+        "domain_model": {
+          "type": "object",
+          "required": ["entities", "value_objects", "relationships"],
+          "properties": {
+            "entities": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["name", "purpose", "key_fields"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "purpose": { "type": "string" },
+                  "key_fields": {
+                    "type": "array",
+                    "items": { "type": "string" }
+                  }
+                }
+              }
+            },
+            "value_objects": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["name", "purpose"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "purpose": { "type": "string" }
+                }
+              }
+            },
+            "relationships": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["from", "to", "type"],
+                "properties": {
+                  "from": { "type": "string" },
+                  "to": { "type": "string" },
+                  "type": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "business_rules_summary": {
+          "type": "object",
+          "required": ["total_rules", "by_category", "critical_rules"],
+          "properties": {
+            "total_rules": { "type": "integer" },
+            "by_category": {
+              "type": "object",
+              "properties": {
+                "validation": { "type": "integer" },
+                "constraint": { "type": "integer" },
+                "workflow": { "type": "integer" }
+              }
+            },
+            "critical_rules": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["id", "description", "severity"],
+                "properties": {
+                  "id": { "type": "string" },
+                  "description": { "type": "string" },
+                  "severity": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "api_surface": {
+          "type": "object",
+          "required": ["total_endpoints", "by_method", "endpoints"],
+          "properties": {
+            "total_endpoints": { "type": "integer" },
+            "by_method": {
+              "type": "object",
+              "properties": {
+                "GET": { "type": "integer" },
+                "POST": { "type": "integer" },
+                "PUT": { "type": "integer" },
+                "DELETE": { "type": "integer" }
+              }
+            },
+            "endpoints": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["method", "path", "purpose"],
+                "properties": {
+                  "method": { "type": "string" },
+                  "path": { "type": "string" },
+                  "purpose": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "data_flows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["flow_name", "trigger", "steps"],
+            "properties": {
+              "flow_name": { "type": "string" },
+              "trigger": { "type": "string" },
+              "steps": {
+                "type": "array",
+                "items": { "type": "string" }
+              }
+            }
+          }
+        },
+        "security_posture": {
+          "type": "object",
+          "required": ["authentication", "authorization", "findings"],
+          "properties": {
+            "authentication": { "type": "string" },
+            "authorization": { "type": "string" },
+            "findings": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["type", "severity", "description"],
+                "properties": {
+                  "type": { "type": "string" },
+                  "severity": { "type": "string" },
+                  "description": { "type": "string" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "c4_diagrams": {
+      "type": "object",
+      "required": ["context", "container", "component"],
+      "properties": {
+        "context": {
+          "type": "object",
+          "required": ["title", "description", "mermaid_diagram"],
+          "properties": {
+            "title": { "type": "string" },
+            "description": { "type": "string" },
+            "mermaid_diagram": { "type": "string" }
+          }
+        },
+        "container": {
+          "type": "object",
+          "required": ["title", "description", "mermaid_diagram"],
+          "properties": {
+            "title": { "type": "string" },
+            "description": { "type": "string" },
+            "mermaid_diagram": { "type": "string" }
+          }
+        },
+        "component": {
+          "type": "object",
+          "required": ["title", "description", "mermaid_diagram"],
+          "properties": {
+            "title": { "type": "string" },
+            "description": { "type": "string" },
+            "mermaid_diagram": { "type": "string" }
+          }
+        }
+      }
+    },
+    "regression_baseline": {
+      "type": "object",
+      "required": [
+        "total_acceptance_criteria",
+        "test_coverage_summary",
+        "acceptance_criteria_checklist",
+        "coverage_gaps"
+      ],
+      "properties": {
+        "total_acceptance_criteria": { "type": "integer" },
+        "test_coverage_summary": {
+          "type": "object",
+          "required": ["covered", "partial", "uncovered"],
+          "properties": {
+            "covered": { "type": "integer" },
+            "partial": { "type": "integer" },
+            "uncovered": { "type": "integer" }
+          }
+        },
+        "acceptance_criteria_checklist": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "description", "test_coverage", "coverage_status"],
+            "properties": {
+              "id": { "type": "string" },
+              "description": { "type": "string" },
+              "test_coverage": { "type": "string" },
+              "coverage_status": {
+                "type": "string",
+                "enum": ["covered", "partial", "uncovered"]
+              }
+            }
+          }
+        },
+        "coverage_gaps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["criterion_id", "gap_description", "recommendation"],
+            "properties": {
+              "criterion_id": { "type": "string" },
+              "gap_description": { "type": "string" },
+              "recommendation": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "api_documentation": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "method",
+          "path",
+          "description",
+          "request",
+          "response",
+          "error_responses",
+          "authentication"
+        ],
+        "properties": {
+          "method": { "type": "string" },
+          "path": { "type": "string" },
+          "description": { "type": "string" },
+          "request": {
+            "type": "object",
+            "required": ["parameters", "body"],
+            "properties": {
+              "parameters": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["name", "type", "required", "description"],
+                  "properties": {
+                    "name": { "type": "string" },
+                    "type": { "type": "string" },
+                    "required": { "type": "boolean" },
+                    "description": { "type": "string" }
+                  }
+                }
+              },
+              "body": {
+                "type": ["object", "null"],
+                "properties": {
+                  "schema": { "type": "string" },
+                  "example": { "type": "string" }
+                }
+              }
+            }
+          },
+          "response": {
+            "type": "object",
+            "required": ["status", "schema", "example"],
+            "properties": {
+              "status": { "type": "integer" },
+              "schema": { "type": "string" },
+              "example": { "type": "string" }
+            }
+          },
+          "error_responses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["status", "condition", "example"],
+              "properties": {
+                "status": { "type": "integer" },
+                "condition": { "type": "string" },
+                "example": { "type": "string" }
+              }
+            }
+          },
+          "authentication": { "type": "string" }
+        }
+      }
+    }
+  }
+}

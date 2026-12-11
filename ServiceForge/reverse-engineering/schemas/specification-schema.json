@@ -1,0 +1,197 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Specification Evidence Schema",
+  "description": "Schema for feature specifications derived from code analysis",
+  "type": "object",
+  "required": [
+    "phase",
+    "timestamp",
+    "repository",
+    "features",
+    "scope_boundaries"
+  ],
+  "properties": {
+    "phase": {
+      "type": "string",
+      "const": "specify"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "repository": {
+      "type": "string"
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "entities",
+          "business_rules",
+          "endpoints",
+          "acceptance_criteria",
+          "code_references"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "entities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "business_rules": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "endpoints": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "purpose": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "acceptance_criteria": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "description",
+                "testable",
+                "verification_method",
+                "code_references"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "testable": {
+                  "type": "boolean"
+                },
+                "verification_method": {
+                  "type": "string"
+                },
+                "code_references": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "file": {
+                        "type": "string"
+                      },
+                      "line": {
+                        "type": "number"
+                      },
+                      "snippet": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "test_coverage": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "code_references": {
+            "type": "object",
+            "properties": {
+              "models": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "services": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "controllers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "frontend": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "scope_boundaries": {
+      "type": "object",
+      "required": [
+        "in_scope",
+        "out_of_scope",
+        "partial"
+      ],
+      "properties": {
+        "in_scope": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "out_of_scope": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "partial": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "feature": {
+                "type": "string"
+              },
+              "implemented": {
+                "type": "string"
+              },
+              "missing": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,531 @@
+{
+  "phase": "analyze",
+  "timestamp": "2026-12-10T21:37:32+05:30",
+  "repository": "vishalkumarsingh5/serviceforge_application",
+  "entities": [
+    {
+      "name": "Technician",
+      "type": "domain_model",
+      "file": "backend/src/main/java/com/serviceforge/model/Technician.java",
+      "line": 3,
+      "fields": [
+        {
+          "name": "id",
+          "type": "Long",
+          "primary_key": true,
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "primary_key": false,
+          "required": true
+        },
+        {
+          "name": "region",
+          "type": "String",
+          "primary_key": false,
+          "required": true
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "name": "Job",
+      "type": "domain_model",
+      "file": "backend/src/main/java/com/serviceforge/model/Job.java",
+      "line": 5,
+      "fields": [
+        {
+          "name": "id",
+          "type": "Long",
+          "primary_key": true,
+          "required": true
+        },
+        {
+          "name": "technicianId",
+          "type": "Long",
+          "primary_key": false,
+          "required": true
+        },
+        {
+          "name": "customerName",
+          "type": "String",
+          "primary_key": false,
+          "required": true
+        },
+        {
+          "name": "startTime",
+          "type": "LocalDateTime",
+          "primary_key": false,
+          "required": true
+        },
+        {
+          "name": "endTime",
+          "type": "LocalDateTime",
+          "primary_key": false,
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "JobStatus",
+          "primary_key": false,
+          "required": true
+        }
+      ],
+      "relationships": [
+        {
+          "type": "ManyToOne",
+          "target": "Technician"
+        }
+      ]
+    },
+    {
+      "name": "Part",
+      "type": "domain_model",
+      "file": "backend/src/main/java/com/serviceforge/model/Part.java",
+      "line": 3,
+      "fields": [
+        {
+          "name": "id",
+          "type": "Long",
+          "primary_key": true,
+          "required": true
+        },
+        {
+          "name": "sku",
+          "type": "String",
+          "primary_key": false,
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "primary_key": false,
+          "required": true
+        },
+        {
+          "name": "availableQuantity",
+          "type": "int",
+          "primary_key": false,
+          "required": true
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "name": "PartReservation",
+      "type": "domain_model",
+      "file": "backend/src/main/java/com/serviceforge/model/PartReservation.java",
+      "line": 7,
+      "fields": [
+        {
+          "name": "id",
+          "type": "Long",
+          "primary_key": true,
+          "required": true
+        },
+        {
+          "name": "jobId",
+          "type": "Long",
+          "primary_key": false,
+          "required": true
+        },
+        {
+          "name": "items",
+          "type": "List<PartReservationLine>",
+          "primary_key": false,
+          "required": true
+        }
+      ],
+      "relationships": [
+        {
+          "type": "ManyToOne",
+          "target": "Job"
+        },
+        {
+          "type": "OneToMany",
+          "target": "PartReservationLine"
+        }
+      ]
+    },
+    {
+      "name": "PartReservationLine",
+      "type": "value_object",
+      "file": "backend/src/main/java/com/serviceforge/model/PartReservationLine.java",
+      "line": 3,
+      "fields": [
+        {
+          "name": "partId",
+          "type": "Long",
+          "primary_key": false,
+          "required": true
+        },
+        {
+          "name": "quantity",
+          "type": "int",
+          "primary_key": false,
+          "required": true
+        }
+      ],
+      "relationships": [
+        {
+          "type": "ManyToOne",
+          "target": "Part"
+        }
+      ]
+    },
+    {
+      "name": "JobStatus",
+      "type": "value_object",
+      "file": "backend/src/main/java/com/serviceforge/model/JobStatus.java",
+      "line": 3,
+      "fields": [],
+      "relationships": []
+    },
+    {
+      "name": "BookJobRequest",
+      "type": "dto",
+      "file": "backend/src/main/java/com/serviceforge/dto/BookJobRequest.java",
+      "line": 8,
+      "fields": [
+        {
+          "name": "technicianId",
+          "type": "Long",
+          "primary_key": false,
+          "required": true
+        },
+        {
+          "name": "customerName",
+          "type": "String",
+          "primary_key": false,
+          "required": true
+        },
+        {
+          "name": "startTime",
+          "type": "LocalDateTime",
+          "primary_key": false,
+          "required": true
+        },
+        {
+          "name": "endTime",
+          "type": "LocalDateTime",
+          "primary_key": false,
+          "required": true
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "name": "PartReservationRequest",
+      "type": "dto",
+      "file": "backend/src/main/java/com/serviceforge/dto/PartReservationRequest.java",
+      "line": 5,
+      "fields": [
+        {
+          "name": "items",
+          "type": "List<PartReservationItemRequest>",
+          "primary_key": false,
+          "required": true
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "name": "PartReservationItemRequest",
+      "type": "dto",
+      "file": "backend/src/main/java/com/serviceforge/dto/PartReservationItemRequest.java",
+      "line": 5,
+      "fields": [
+        {
+          "name": "partId",
+          "type": "Long",
+          "primary_key": false,
+          "required": true
+        },
+        {
+          "name": "quantity",
+          "type": "BigDecimal",
+          "primary_key": false,
+          "required": true
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "name": "ApiError",
+      "type": "dto",
+      "file": "backend/src/main/java/com/serviceforge/dto/ApiError.java",
+      "line": 3,
+      "fields": [
+        {
+          "name": "message",
+          "type": "String",
+          "primary_key": false,
+          "required": true
+        }
+      ],
+      "relationships": []
+    }
+  ],
+  "business_rules": [
+    {
+      "id": "BR-001",
+      "description": "Travel buffer: Every booked job reserves an additional 45-minute travel buffer on top of its own start/end time to account for technician travel to the next job",
+      "type": "constraint",
+      "file": "backend/src/main/java/com/serviceforge/service/TechnicianAvailabilityService.java",
+      "line": 26,
+      "code_snippet": "public static final int TRAVEL_BUFFER_MINUTES = 45;",
+      "severity": "info"
+    },
+    {
+      "id": "BR-002",
+      "description": "Technician must exist before booking a job",
+      "type": "validation",
+      "file": "backend/src/main/java/com/serviceforge/service/TechnicianAvailabilityService.java",
+      "line": 54,
+      "code_snippet": "Technician technician = dataStore.findTechnician(technicianId)\n        .orElseThrow(() -> new IllegalArgumentException(\"No technician with id \" + technicianId));",
+      "severity": "blocking"
+    },
+    {
+      "id": "BR-003",
+      "description": "Job time slot conflict detection: Technician cannot have overlapping jobs",
+      "type": "constraint",
+      "file": "backend/src/main/java/com/serviceforge/service/TechnicianAvailabilityService.java",
+      "line": 58,
+      "code_snippet": "boolean hasConflict = existingJobs.stream()\n        .anyMatch(existing -> startTime.isBefore(existing.getEndTime())\n                && endTime.isAfter(existing.getStartTime()));\n\nif (hasConflict) {\n    throw new IllegalStateException(\n            \"Technician \" + technician.getName() + \" already has a job at \" + startTime);\n}",
+      "severity": "blocking"
+    },
+    {
+      "id": "BR-004",
+      "description": "Idempotency key is required for part reservations",
+      "type": "validation",
+      "file": "backend/src/main/java/com/serviceforge/service/PartsReservationService.java",
+      "line": 79,
+      "code_snippet": "if (idempotencyKey == null || idempotencyKey.trim().isEmpty()) {\n    throw new IllegalArgumentException(\"Idempotency-Key header is required\");\n}",
+      "severity": "blocking"
+    },
+    {
+      "id": "BR-005",
+      "description": "Idempotency: Same idempotency key with same job and quantities returns existing reservation",
+      "type": "workflow",
+      "file": "backend/src/main/java/com/serviceforge/service/PartsReservationService.java",
+      "line": 43,
+      "code_snippet": "Optional<PartReservation> existing = dataStore.findReservationByIdempotencyKey(normalizedKey);\nif (existing.isPresent()) {\n    PartReservation reservation = existing.get();\n    if (reservation.getJobId().equals(jobId)\n            && getReservedQuantities(reservation).equals(quantitiesByPart)) {\n        return reservation;\n    }\n    throw new IllegalStateException(\n            \"Idempotency-Key has already been used for a different reservation request\");\n}",
+      "severity": "blocking"
+    },
+    {
+      "id": "BR-006",
+      "description": "Job must be in SCHEDULED status to reserve parts",
+      "type": "constraint",
+      "file": "backend/src/main/java/com/serviceforge/service/PartsReservationService.java",
+      "line": 55,
+      "code_snippet": "if (job.getStatus() != JobStatus.SCHEDULED) {\n    throw new IllegalStateException(\"Job \" + jobId + \" is not scheduled\");\n}",
+      "severity": "blocking"
+    },
+    {
+      "id": "BR-007",
+      "description": "Job must have a booked technician assignment before reserving parts",
+      "type": "constraint",
+      "file": "backend/src/main/java/com/serviceforge/service/PartsReservationService.java",
+      "line": 58,
+      "code_snippet": "if (job.getTechnicianId() == null\n        || dataStore.findTechnician(job.getTechnicianId()).isEmpty()) {\n    throw new IllegalStateException(\"Job \" + jobId + \" has no booked technician assignment\");\n}",
+      "severity": "blocking"
+    },
+    {
+      "id": "BR-008",
+      "description": "At least one part and quantity must be provided in reservation request",
+      "type": "validation",
+      "file": "backend/src/main/java/com/serviceforge/service/PartsReservationService.java",
+      "line": 86,
+      "code_snippet": "if (request == null || request.getItems() == null || request.getItems().isEmpty()) {\n    throw new IllegalArgumentException(\"At least one part and quantity must be provided\");\n}",
+      "severity": "blocking"
+    },
+    {
+      "id": "BR-009",
+      "description": "Every reservation item must include a part id",
+      "type": "validation",
+      "file": "backend/src/main/java/com/serviceforge/service/PartsReservationService.java",
+      "line": 92,
+      "code_snippet": "if (item == null || item.getPartId() == null) {\n    throw new IllegalArgumentException(\"Every reservation item must include a part id\");\n}",
+      "severity": "blocking"
+    },
+    {
+      "id": "BR-010",
+      "description": "Quantity is required for each part in reservation",
+      "type": "validation",
+      "file": "backend/src/main/java/com/serviceforge/service/PartsReservationService.java",
+      "line": 96,
+      "code_snippet": "if (requestedQuantity == null) {\n    throw new IllegalArgumentException(\n            \"Quantity is required for part \" + item.getPartId());\n}",
+      "severity": "blocking"
+    },
+    {
+      "id": "BR-011",
+      "description": "Quantity must be a whole number (no decimals)",
+      "type": "validation",
+      "file": "backend/src/main/java/com/serviceforge/service/PartsReservationService.java",
+      "line": 101,
+      "code_snippet": "int quantity;\ntry {\n    quantity = requestedQuantity.intValueExact();\n} catch (ArithmeticException e) {\n    throw new IllegalArgumentException(\n            \"Quantity must be a whole number for part \" + item.getPartId());\n}",
+      "severity": "blocking"
+    },
+    {
+      "id": "BR-012",
+      "description": "Quantity must be positive (greater than zero)",
+      "type": "validation",
+      "file": "backend/src/main/java/com/serviceforge/service/PartsReservationService.java",
+      "line": 108,
+      "code_snippet": "if (quantity <= 0) {\n    throw new IllegalArgumentException(\n            \"Quantity must be positive for part \" + item.getPartId());\n}",
+      "severity": "blocking"
+    },
+    {
+      "id": "BR-013",
+      "description": "Combined quantity for duplicate part IDs must not overflow integer range",
+      "type": "validation",
+      "file": "backend/src/main/java/com/serviceforge/service/PartsReservationService.java",
+      "line": 114,
+      "code_snippet": "try {\n    quantitiesByPart.merge(item.getPartId(), quantity, Math::addExact);\n} catch (ArithmeticException e) {\n    throw new IllegalArgumentException(\n            \"Combined quantity is too large for part \" + item.getPartId());\n}",
+      "severity": "blocking"
+    },
+    {
+      "id": "BR-014",
+      "description": "Sufficient stock must be available for each part before reservation",
+      "type": "constraint",
+      "file": "backend/src/main/java/com/serviceforge/service/PartsReservationService.java",
+      "line": 67,
+      "code_snippet": "if (part.getAvailableQuantity() < requested.getValue()) {\n    throw new IllegalStateException(\n            \"Insufficient stock for part \" + part.getId()\n                    + \": requested \" + requested.getValue()\n                    + \", available \" + part.getAvailableQuantity());\n}",
+      "severity": "blocking"
+    },
+    {
+      "id": "BR-015",
+      "description": "Stock deduction quantity must be positive and not exceed available quantity",
+      "type": "validation",
+      "file": "backend/src/main/java/com/serviceforge/model/Part.java",
+      "line": 34,
+      "code_snippet": "if (quantity <= 0 || quantity > availableQuantity) {\n    throw new IllegalArgumentException(\"Invalid stock deduction quantity \" + quantity);\n}",
+      "severity": "blocking"
+    },
+    {
+      "id": "BR-016",
+      "description": "Reservation key must not be committed concurrently (race condition protection)",
+      "type": "constraint",
+      "file": "backend/src/main/java/com/serviceforge/data/MockDataStore.java",
+      "line": 112,
+      "code_snippet": "if (reservationsByIdempotencyKey.containsKey(idempotencyKey)) {\n    throw new IllegalStateException(\"Reservation key was committed concurrently\");\n}",
+      "severity": "blocking"
+    },
+    {
+      "id": "BR-017",
+      "description": "Part must exist at commit time (double-check after validation)",
+      "type": "constraint",
+      "file": "backend/src/main/java/com/serviceforge/data/MockDataStore.java",
+      "line": 120,
+      "code_snippet": "Part part = findStoredPart(requested.getKey())\n        .orElseThrow(() -> new IllegalStateException(\n                \"Part \" + requested.getKey() + \" no longer exists\"));",
+      "severity": "blocking"
+    },
+    {
+      "id": "BR-018",
+      "description": "Stock availability must be re-verified at commit time (TOCTOU protection)",
+      "type": "constraint",
+      "file": "backend/src/main/java/com/serviceforge/data/MockDataStore.java",
+      "line": 122,
+      "code_snippet": "if (part.getAvailableQuantity() < requested.getValue()) {\n    throw new IllegalStateException(\n            \"Insufficient stock for part \" + part.getId()\n                    + \": requested \" + requested.getValue()\n                    + \", available \" + part.getAvailableQuantity());\n}",
+      "severity": "blocking"
+    },
+    {
+      "id": "BR-019",
+      "description": "BookJobRequest validation: technicianId, customerName, startTime, and endTime are required",
+      "type": "validation",
+      "file": "backend/src/main/java/com/serviceforge/dto/BookJobRequest.java",
+      "line": 10,
+      "code_snippet": "@NotNull\nprivate Long technicianId;\n\n@NotBlank\nprivate String customerName;\n\n@NotNull\nprivate LocalDateTime startTime;\n\n@NotNull\nprivate LocalDateTime endTime;",
+      "severity": "blocking"
+    }
+  ],
+  "integrations": [
+    {
+      "type": "rest_api",
+      "endpoint": "/api/technicians",
+      "method": "GET",
+      "controller": "TechnicianController",
+      "service": "TechnicianAvailabilityService",
+      "data_access": "MockDataStore.getAllTechnicians",
+      "request_dto": null,
+      "response_dto": "List<Technician>",
+      "file": "backend/src/main/java/com/serviceforge/controller/TechnicianController.java",
+      "line": 25
+    },
+    {
+      "type": "rest_api",
+      "endpoint": "/api/technicians/{id}",
+      "method": "GET",
+      "controller": "TechnicianController",
+      "service": "TechnicianAvailabilityService",
+      "data_access": "MockDataStore.findTechnician",
+      "request_dto": null,
+      "response_dto": "Technician | ApiError",
+      "file": "backend/src/main/java/com/serviceforge/controller/TechnicianController.java",
+      "line": 30
+    },
+    {
+      "type": "rest_api",
+      "endpoint": "/api/technicians/{id}/jobs",
+      "method": "GET",
+      "controller": "TechnicianController",
+      "service": "TechnicianAvailabilityService",
+      "data_access": "MockDataStore.getJobsForTechnician",
+      "request_dto": null,
+      "response_dto": "List<Job> | ApiError",
+      "file": "backend/src/main/java/com/serviceforge/controller/TechnicianController.java",
+      "line": 37
+    },
+    {
+      "type": "rest_api",
+      "endpoint": "/api/jobs",
+      "method": "POST",
+      "controller": "JobController",
+      "service": "TechnicianAvailabilityService",
+      "data_access": "MockDataStore.save",
+      "request_dto": "BookJobRequest",
+      "response_dto": "Job | ApiError",
+      "file": "backend/src/main/java/com/serviceforge/controller/JobController.java",
+      "line": 24
+    },
+    {
+      "type": "rest_api",
+      "endpoint": "/api/parts",
+      "method": "GET",
+      "controller": "PartsReservationController",
+      "service": "PartsReservationService",
+      "data_access": "MockDataStore.getAllParts",
+      "request_dto": null,
+      "response_dto": "List<Part>",
+      "file": "backend/src/main/java/com/serviceforge/controller/PartsReservationController.java",
+      "line": 30
+    },
+    {
+      "type": "rest_api",
+      "endpoint": "/api/parts/{id}",
+      "method": "GET",
+      "controller": "PartsReservationController",
+      "service": "PartsReservationService",
+      "data_access": "MockDataStore.findPart",
+      "request_dto": null,
+      "response_dto": "Part | ApiError",
+      "file": "backend/src/main/java/com/serviceforge/controller/PartsReservationController.java",
+      "line": 35
+    },
+    {
+      "type": "rest_api",
+      "endpoint": "/api/jobs/{jobId}/reservations",
+      "method": "POST",
+      "controller": "PartsReservationController",
+      "service": "PartsReservationService",
+      "data_access": "MockDataStore.commitReservation",
+      "request_dto": "PartReservationRequest",
+      "response_dto": "PartReservation | ApiError",
+      "file": "backend/src/main/java/com/serviceforge/controller/PartsReservationController.java",
+      "line": 42
+    }
+  ],
+  "dead_code": []
+}

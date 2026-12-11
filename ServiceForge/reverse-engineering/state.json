@@ -29,7 +29,7 @@
                                    "status":  "approved",
                                    "producer":  "analyze-producer",
                                    "critic":  "analyze-critic",
-                                   "critic_validation":  "evidence/analyze-critic-validation.json",
+                                   "critic_validation":  null,
                                    "critic_decision":  "APPROVED",
                                    "critic_validated_at":  "2026-12-10T21:42:13+05:30",
                                    "tools":  [
@@ -48,7 +48,7 @@
                                    "status":  "approved",
                                    "producer":  "specify-producer",
                                    "critic":  "specify-critic",
-                                   "critic_validation":  "evidence/specify-critic-revalidation.json",
+                                   "critic_validation":  null,
                                    "critic_decision":  "APPROVED",
                                    "critic_validated_at":  "2026-12-10T21:54:51+05:30",
                                    "tools":  [
@@ -87,7 +87,7 @@
                                     "started_at":  "2026-12-10T21:56:45+05:30",
                                     "completed_at":  "2026-12-10T22:02:15+05:30",
                                     "findings_count":  4,
-                                    "critic_validation":  "evidence/document-critic-validation-final.json",
+                                    "critic_validation":  null,
                                     "critic_decision":  "APPROVED",
                                     "critic_validated_at":  "2026-12-10T22:09:24+05:30",
                                     "corrections_required":  1,

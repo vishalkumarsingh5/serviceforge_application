@@ -1,5 +1,9 @@
 # Memory Architecture Token Efficiency Analysis
 
+> **Note**: This is a forward implementation planning document — not part of the reverse
+> engineering workflow. Token figures below are projected estimates, not measured values.
+> This analysis will be validated during forward implementation and modernisation.
+
 **Purpose**: Demonstrate token savings achieved by using memory architecture vs. re-reading full documents  
 **Date**: 2026-12-10  
 **Feature**: Stock and Parts Reservation (Feature 2)

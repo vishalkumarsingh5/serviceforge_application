@@ -14,7 +14,7 @@ def count_loc(file_path: str) -> int:
     try:
         with open(file_path, 'r', encoding='utf-8') as f:
             return len([line for line in f if line.strip()])
-    except:
+    except (OSError, UnicodeDecodeError):
         return 0
 
 def get_file_type(file_path: str) -> str:
